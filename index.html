@@ -252,6 +252,16 @@
               <span id="total-skor-maks-label" class="font-title text-title-md text-on-surface tabular-nums">35</span>
             </div>
           </div>
+
+          <div class="col-span-2 sm:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant">
+            <label for="select-numbering-mode" class="font-label text-label-md text-on-surface-muted">
+              Penomoran Soal
+            </label>
+            <select id="select-numbering-mode" class="rounded border-outline bg-surface text-on-surface font-body text-body-sm px-3 py-1 focus:border-primary focus:ring-primary">
+              <option value="per_section">Setiap Romawi Mulai No. 1</option>
+              <option value="continuous">Berlanjut (PG → Isian → Uraian)</option>
+            </select>
+          </div>
         </div>
 
         <!-- Right: Katrol Nilai -->
@@ -896,6 +906,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             skorPg: 1,
             skorIsian: 1,
             skorUraian: 10,
+            numberingMode: 'per_section',
             katrolOn: false,
             metode: 'kktp',
             kktp: 75,
@@ -974,6 +985,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
       const inputSkorPg = document.getElementById('input-skor-pg');
       const inputSkorIsian = document.getElementById('input-skor-isian');
       const inputSkorUraian = document.getElementById('input-skor-uraian');
+      const selectNumberingMode = document.getElementById('select-numbering-mode');
 
       const toggleKatrol = document.getElementById('toggle-katrol');
       const selectMetodeKatrol = document.getElementById('select-metode-katrol');
@@ -997,6 +1009,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
         inputSkorPg.value = s.skorPg;
         inputSkorIsian.value = s.skorIsian;
         inputSkorUraian.value = s.skorUraian;
+        selectNumberingMode.value = s.numberingMode || 'per_section';
         toggleKatrol.checked = s.katrolOn;
         selectMetodeKatrol.value = s.metode;
         inputKktp.value = s.kktp;
@@ -1014,6 +1027,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
         s.skorPg = Math.max(0, parseFloat(inputSkorPg.value || '0') || 0);
         s.skorIsian = Math.max(0, parseFloat(inputSkorIsian.value || '0') || 0);
         s.skorUraian = Math.max(1, parseFloat(inputSkorUraian.value || '10') || 10);
+        s.numberingMode = selectNumberingMode.value || 'per_section';
         s.katrolOn = toggleKatrol.checked;
         s.metode = selectMetodeKatrol.value;
         s.kktp = Math.max(0, parseFloat(inputKktp.value || '75') || 0);
@@ -1110,6 +1124,42 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
         return 1;
       }
 
+      function getQuestionNumber(type, qIdx, s) {
+        if (type === 'pg') return qIdx + 1;
+        if (type === 'isian') return s.numberingMode === 'continuous' ? s.jmlPg + qIdx + 1 : qIdx + 1;
+        return s.numberingMode === 'continuous' ? s.jmlPg + s.jmlIsian + qIdx + 1 : qIdx + 1;
+      }
+
+      function updateGradingScoresInPlace() {
+        const { computed } = computeAll();
+        computed.forEach((row, idx) => {
+          const elPg = tbody.querySelector(`[data-row-skor-pg="${idx}"]`);
+          if (elPg) elPg.textContent = fmtNum(row.skorPg);
+
+          const elIsian = tbody.querySelector(`[data-row-skor-isian="${idx}"]`);
+          if (elIsian) elIsian.textContent = fmtNum(row.skorIsian);
+
+          const elUraian = tbody.querySelector(`[data-row-skor-uraian="${idx}"]`);
+          if (elUraian) elUraian.textContent = fmtNum(row.skorUraian);
+
+          const elMurni = tbody.querySelector(`[data-row-murni="${idx}"]`);
+          if (elMurni) elMurni.textContent = row.murni.toFixed(2);
+
+          const elAkhir = tbody.querySelector(`[data-row-akhir="${idx}"]`);
+          if (elAkhir) {
+            if (row.boosted) {
+              elAkhir.innerHTML =
+                '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-headline text-body-md">' +
+                '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_upward</span>' +
+                row.akhir.toFixed(2) +
+                '</span>';
+            } else {
+              elAkhir.innerHTML = '<span class="font-headline text-body-md text-primary">' + row.akhir.toFixed(2) + '</span>';
+            }
+          }
+        });
+      }
+
       function renderGradingTable() {
         const { s, skorMaksTotal, computed } = computeAll();
         totalSkorMaksLabel.textContent = fmtNum(skorMaksTotal);
@@ -1157,15 +1207,22 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
           tdName.appendChild(nameInput);
           tr.appendChild(tdName);
 
-          // PG Pills
+          // PG Pills + Quick Benar Count Input
           const tdPg = document.createElement('td');
-          tdPg.className = 'px-3 py-2.5';
+          tdPg.className = 'px-3 py-2';
+          const pgOuter = document.createElement('div');
+          pgOuter.className = 'flex items-center justify-between gap-2.5';
+
           const pgWrap = document.createElement('div');
           pgWrap.className = 'flex flex-wrap items-center gap-1';
+          const pgBtns = [];
+          let pgBenarCount = 0;
+
           for (let q = 0; q < s.jmlPg; q++) {
             const btn = document.createElement('button');
             btn.type = 'button';
             const status = st.pg[q];
+            if (status === 1) pgBenarCount++;
             btn.className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
             btn.textContent = String(q + 1);
             btn.title = 'PG ' + (q + 1) + ': ' + pillLabel(status);
@@ -1174,64 +1231,213 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
               saveState();
               renderGradingTable();
             });
+            pgBtns.push(btn);
             pgWrap.appendChild(btn);
           }
-          tdPg.appendChild(pgWrap);
+          pgOuter.appendChild(pgWrap);
+
+          if (s.jmlPg > 0) {
+            const pgCountWrap = document.createElement('div');
+            pgCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2 border-l border-outline-variant';
+            const pgLbl = document.createElement('span');
+            pgLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-0.5';
+            pgLbl.textContent = 'Benar';
+            pgCountWrap.appendChild(pgLbl);
+
+            const pgCountInp = document.createElement('input');
+            pgCountInp.type = 'number';
+            pgCountInp.min = '0';
+            pgCountInp.max = String(s.jmlPg);
+            pgCountInp.step = '1';
+            pgCountInp.value = String(pgBenarCount);
+            pgCountInp.dataset.pgCountRow = String(idx);
+            pgCountInp.title = `Input cepat jumlah PG benar (0–${s.jmlPg})`;
+            pgCountInp.ariaLabel = `Jumlah PG benar untuk ${st.name}`;
+            pgCountInp.className = 'pg-count-input w-12 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 py-1 text-center focus:border-primary focus:ring-primary';
+
+            const applyPgCount = (rawVal, normalizeInput) => {
+              const clamped = Math.min(s.jmlPg, Math.max(0, parseInt(rawVal || '0', 10) || 0));
+              for (let i = 0; i < s.jmlPg; i++) {
+                st.pg[i] = i < clamped ? 1 : 0;
+                pgBtns[i].className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(st.pg[i]);
+                pgBtns[i].title = 'PG ' + (i + 1) + ': ' + pillLabel(st.pg[i]);
+              }
+              if (normalizeInput) pgCountInp.value = String(clamped);
+              saveState();
+              updateGradingScoresInPlace();
+            };
+
+            pgCountInp.addEventListener('focus', () => pgCountInp.select());
+            pgCountInp.addEventListener('input', (e) => applyPgCount(e.target.value, false));
+            pgCountInp.addEventListener('change', (e) => applyPgCount(e.target.value, true));
+            pgCountInp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const next = tbody.querySelector(`.pg-count-input[data-pg-count-row="${idx + 1}"]`);
+                if (next) { next.focus(); next.select(); }
+              }
+            });
+
+            pgCountWrap.appendChild(pgCountInp);
+            pgOuter.appendChild(pgCountWrap);
+          }
+
+          tdPg.appendChild(pgOuter);
           tr.appendChild(tdPg);
 
-          // Isian Singkat Pills
+          // Isian Singkat Pills + Quick Benar Count Input
           const tdIsian = document.createElement('td');
-          tdIsian.className = 'px-3 py-2.5';
+          tdIsian.className = 'px-3 py-2';
+          const isianOuter = document.createElement('div');
+          isianOuter.className = 'flex items-center justify-between gap-2.5';
+
           const isianWrap = document.createElement('div');
           isianWrap.className = 'flex flex-wrap items-center gap-1';
+          const isianBtns = [];
+          let isianBenarCount = 0;
+
           for (let q = 0; q < s.jmlIsian; q++) {
             const btn = document.createElement('button');
             btn.type = 'button';
             const status = st.isian[q];
-            btn.className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
-            btn.textContent = String(q + 1);
-            btn.title = 'Isian ' + (q + 1) + ': ' + pillLabel(status);
+            if (status === 1) isianBenarCount++;
+            const qNum = getQuestionNumber('isian', q, s);
+            btn.className = 'min-w-[24px] h-6 px-1 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
+            btn.textContent = String(qNum);
+            btn.title = 'Isian No. ' + qNum + ': ' + pillLabel(status);
             btn.addEventListener('click', () => {
               st.isian[q] = cycleStatus(st.isian[q]);
               saveState();
               renderGradingTable();
             });
+            isianBtns.push(btn);
             isianWrap.appendChild(btn);
           }
-          tdIsian.appendChild(isianWrap);
+          isianOuter.appendChild(isianWrap);
+
+          if (s.jmlIsian > 0) {
+            const isianCountWrap = document.createElement('div');
+            isianCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2 border-l border-outline-variant';
+            const isianLbl = document.createElement('span');
+            isianLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-0.5';
+            isianLbl.textContent = 'Benar';
+            isianCountWrap.appendChild(isianLbl);
+
+            const isianCountInp = document.createElement('input');
+            isianCountInp.type = 'number';
+            isianCountInp.min = '0';
+            isianCountInp.max = String(s.jmlIsian);
+            isianCountInp.step = '1';
+            isianCountInp.value = String(isianBenarCount);
+            isianCountInp.dataset.isianCountRow = String(idx);
+            isianCountInp.title = `Input cepat jumlah Isian benar (0–${s.jmlIsian})`;
+            isianCountInp.ariaLabel = `Jumlah Isian benar untuk ${st.name}`;
+            isianCountInp.className = 'isian-count-input w-12 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 py-1 text-center focus:border-primary focus:ring-primary';
+
+            const applyIsianCount = (rawVal, normalizeInput) => {
+              const clamped = Math.min(s.jmlIsian, Math.max(0, parseInt(rawVal || '0', 10) || 0));
+              for (let i = 0; i < s.jmlIsian; i++) {
+                st.isian[i] = i < clamped ? 1 : 0;
+                const qNum = getQuestionNumber('isian', i, s);
+                isianBtns[i].className = 'min-w-[24px] h-6 px-1 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(st.isian[i]);
+                isianBtns[i].title = 'Isian No. ' + qNum + ': ' + pillLabel(st.isian[i]);
+              }
+              if (normalizeInput) isianCountInp.value = String(clamped);
+              saveState();
+              updateGradingScoresInPlace();
+            };
+
+            isianCountInp.addEventListener('focus', () => isianCountInp.select());
+            isianCountInp.addEventListener('input', (e) => applyIsianCount(e.target.value, false));
+            isianCountInp.addEventListener('change', (e) => applyIsianCount(e.target.value, true));
+            isianCountInp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const next = tbody.querySelector(`.isian-count-input[data-isian-count-row="${idx + 1}"]`);
+                if (next) { next.focus(); next.select(); }
+              }
+            });
+
+            isianCountWrap.appendChild(isianCountInp);
+            isianOuter.appendChild(isianCountWrap);
+          }
+
+          tdIsian.appendChild(isianOuter);
           tr.appendChild(tdIsian);
 
-          // Isian Uraian Inputs
+          // Isian Uraian Inputs (with Tab / Shift+Tab / Enter navigation)
           const tdUraian = document.createElement('td');
-          tdUraian.className = 'px-3 py-2.5';
+          tdUraian.className = 'px-3 py-2';
           const uraianWrap = document.createElement('div');
-          uraianWrap.className = 'flex items-center gap-1.5';
+          uraianWrap.className = 'flex items-end gap-1.5';
           for (let q = 0; q < s.jmlUraian; q++) {
+            const qNum = getQuestionNumber('uraian', q, s);
+            const cellWrap = document.createElement('div');
+            cellWrap.className = 'inline-flex flex-col items-center';
+
+            const lbl = document.createElement('span');
+            lbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-0.5 tabular-nums';
+            lbl.textContent = 'No.' + qNum;
+            cellWrap.appendChild(lbl);
+
             const inp = document.createElement('input');
             inp.type = 'number';
             inp.min = '0';
             inp.max = String(s.skorUraian);
             inp.step = '0.5';
             inp.value = String(st.uraian[q]);
-            inp.ariaLabel = 'Skor Uraian ' + (q + 1) + ' untuk ' + st.name;
-            inp.className = 'w-14 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
+            inp.dataset.uraianRow = String(idx);
+            inp.dataset.uraianCol = String(q);
+            inp.ariaLabel = 'Skor Uraian No. ' + qNum + ' untuk ' + st.name;
+            inp.className = 'uraian-score-input w-14 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
+
+            inp.addEventListener('focus', () => inp.select());
+
             inp.addEventListener('input', (e) => {
               st.uraian[q] = Math.min(s.skorUraian, Math.max(0, parseFloat(e.target.value || '0') || 0));
               saveState();
+              updateGradingScoresInPlace();
             });
+
             inp.addEventListener('change', (e) => {
-              st.uraian[q] = Math.min(s.skorUraian, Math.max(0, parseFloat(e.target.value || '0') || 0));
+              const clamped = Math.min(s.skorUraian, Math.max(0, parseFloat(e.target.value || '0') || 0));
+              st.uraian[q] = clamped;
+              e.target.value = String(clamped);
               saveState();
-              renderGradingTable();
+              updateGradingScoresInPlace();
             });
-            uraianWrap.appendChild(inp);
+
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Tab') {
+                const allUraian = Array.from(tbody.querySelectorAll('.uraian-score-input'));
+                const curIdx = allUraian.indexOf(inp);
+                const nextIdx = e.shiftKey ? curIdx - 1 : curIdx + 1;
+                if (nextIdx >= 0 && nextIdx < allUraian.length) {
+                  e.preventDefault();
+                  allUraian[nextIdx].focus();
+                  allUraian[nextIdx].select();
+                }
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const nextRowInp = tbody.querySelector(`.uraian-score-input[data-uraian-row="${idx + 1}"][data-uraian-col="${q}"]`);
+                if (nextRowInp) {
+                  nextRowInp.focus();
+                  nextRowInp.select();
+                }
+              }
+            });
+
+            cellWrap.appendChild(inp);
+            uraianWrap.appendChild(cellWrap);
           }
           tdUraian.appendChild(uraianWrap);
           tr.appendChild(tdUraian);
 
           // Skor PG, Skor Isian, Skor Uraian
-          [row.skorPg, row.skorIsian, row.skorUraian].forEach((val) => {
+          const scoreAttrNames = ['data-row-skor-pg', 'data-row-skor-isian', 'data-row-skor-uraian'];
+          [row.skorPg, row.skorIsian, row.skorUraian].forEach((val, sIdx) => {
             const td = document.createElement('td');
+            td.setAttribute(scoreAttrNames[sIdx], String(idx));
             td.className = 'px-2.5 py-2.5 text-right tabular-nums text-body-sm font-body text-on-surface-muted';
             td.textContent = fmtNum(val);
             tr.appendChild(td);
@@ -1239,12 +1445,14 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // Nilai Murni
           const tdMurni = document.createElement('td');
+          tdMurni.setAttribute('data-row-murni', String(idx));
           tdMurni.className = 'px-3 py-2.5 text-right tabular-nums text-body-sm font-title text-on-surface';
           tdMurni.textContent = row.murni.toFixed(2);
           tr.appendChild(tdMurni);
 
           // Nilai Akhir (Katrol)
           const tdAkhir = document.createElement('td');
+          tdAkhir.setAttribute('data-row-akhir', String(idx));
           tdAkhir.className = 'px-3 py-2.5 text-right tabular-nums';
           if (row.boosted) {
             tdAkhir.innerHTML =
@@ -1293,7 +1501,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             else kosong++;
           });
           items.push({
-            label: 'Isian ' + (i + 1),
+            label: 'Isian ' + getQuestionNumber('isian', i, s),
             kategori: 'Isian',
             kategoriLabel: 'Isian Singkat',
             benarText: benar + ' / ' + n,
@@ -1308,7 +1516,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
           appState.students.forEach((st) => { sum += (parseFloat(st.uraian[i]) || 0); });
           const avg = n > 0 ? sum / n : 0;
           items.push({
-            label: 'Uraian ' + (i + 1),
+            label: 'Uraian ' + getQuestionNumber('uraian', i, s),
             kategori: 'Uraian',
             kategoriLabel: 'Uraian',
             benarText: avg.toFixed(1) + ' / ' + fmtNum(s.skorUraian),
@@ -2091,7 +2299,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
       [
         inputJmlPg, inputJmlIsian, inputJmlUraian, inputSkalaMax,
-        inputSkorPg, inputSkorIsian, inputSkorUraian,
+        inputSkorPg, inputSkorIsian, inputSkorUraian, selectNumberingMode,
         toggleKatrol, selectMetodeKatrol, inputKktp,
         inputTargetMin, inputTargetMax, inputPoinTetap
       ].forEach((el) => {
