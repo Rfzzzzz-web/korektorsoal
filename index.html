@@ -106,9 +106,13 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 1;
+    input[type="number"].no-spin::-webkit-inner-spin-button,
+    input[type="number"].no-spin::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].no-spin {
+      -moz-appearance: textfield;
     }
   </style>
 </head>
@@ -1209,12 +1213,14 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // PG Pills + Quick Benar Count Input
           const tdPg = document.createElement('td');
-          tdPg.className = 'px-3 py-2';
+          tdPg.className = 'px-3 py-2.5 align-middle';
           const pgOuter = document.createElement('div');
-          pgOuter.className = 'flex items-center justify-between gap-2.5';
+          pgOuter.className = 'inline-flex items-center gap-3';
 
           const pgWrap = document.createElement('div');
-          pgWrap.className = 'flex flex-wrap items-center gap-1';
+          const pgCols = s.jmlPg > 0 ? Math.min(s.jmlPg, 10) : 1;
+          pgWrap.className = 'grid gap-1 shrink-0';
+          pgWrap.style.gridTemplateColumns = `repeat(${pgCols}, 26px)`;
           const pgBtns = [];
           let pgBenarCount = 0;
 
@@ -1223,7 +1229,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             btn.type = 'button';
             const status = st.pg[q];
             if (status === 1) pgBenarCount++;
-            btn.className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
+            btn.className = 'w-[26px] h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
             btn.textContent = String(q + 1);
             btn.title = 'PG ' + (q + 1) + ': ' + pillLabel(status);
             btn.addEventListener('click', () => {
@@ -1238,9 +1244,9 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           if (s.jmlPg > 0) {
             const pgCountWrap = document.createElement('div');
-            pgCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2 border-l border-outline-variant';
+            pgCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
             const pgLbl = document.createElement('span');
-            pgLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-0.5';
+            pgLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-1';
             pgLbl.textContent = 'Benar';
             pgCountWrap.appendChild(pgLbl);
 
@@ -1253,13 +1259,13 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             pgCountInp.dataset.pgCountRow = String(idx);
             pgCountInp.title = `Input cepat jumlah PG benar (0–${s.jmlPg})`;
             pgCountInp.ariaLabel = `Jumlah PG benar untuk ${st.name}`;
-            pgCountInp.className = 'pg-count-input w-12 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 py-1 text-center focus:border-primary focus:ring-primary';
+            pgCountInp.className = 'pg-count-input no-spin w-11 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
 
             const applyPgCount = (rawVal, normalizeInput) => {
               const clamped = Math.min(s.jmlPg, Math.max(0, parseInt(rawVal || '0', 10) || 0));
               for (let i = 0; i < s.jmlPg; i++) {
                 st.pg[i] = i < clamped ? 1 : 0;
-                pgBtns[i].className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(st.pg[i]);
+                pgBtns[i].className = 'w-[26px] h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(st.pg[i]);
                 pgBtns[i].title = 'PG ' + (i + 1) + ': ' + pillLabel(st.pg[i]);
               }
               if (normalizeInput) pgCountInp.value = String(clamped);
@@ -1287,12 +1293,14 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // Isian Singkat Pills + Quick Benar Count Input
           const tdIsian = document.createElement('td');
-          tdIsian.className = 'px-3 py-2';
+          tdIsian.className = 'px-3 py-2.5 align-middle';
           const isianOuter = document.createElement('div');
-          isianOuter.className = 'flex items-center justify-between gap-2.5';
+          isianOuter.className = 'inline-flex items-center gap-3';
 
           const isianWrap = document.createElement('div');
-          isianWrap.className = 'flex flex-wrap items-center gap-1';
+          const isianCols = s.jmlIsian > 10 ? 8 : Math.max(1, Math.min(s.jmlIsian, 5));
+          isianWrap.className = 'grid gap-1 shrink-0';
+          isianWrap.style.gridTemplateColumns = `repeat(${isianCols}, 26px)`;
           const isianBtns = [];
           let isianBenarCount = 0;
 
@@ -1302,7 +1310,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             const status = st.isian[q];
             if (status === 1) isianBenarCount++;
             const qNum = getQuestionNumber('isian', q, s);
-            btn.className = 'min-w-[24px] h-6 px-1 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
+            btn.className = 'w-[26px] h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
             btn.textContent = String(qNum);
             btn.title = 'Isian No. ' + qNum + ': ' + pillLabel(status);
             btn.addEventListener('click', () => {
@@ -1317,9 +1325,9 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           if (s.jmlIsian > 0) {
             const isianCountWrap = document.createElement('div');
-            isianCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2 border-l border-outline-variant';
+            isianCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
             const isianLbl = document.createElement('span');
-            isianLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-0.5';
+            isianLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-1';
             isianLbl.textContent = 'Benar';
             isianCountWrap.appendChild(isianLbl);
 
@@ -1332,14 +1340,14 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             isianCountInp.dataset.isianCountRow = String(idx);
             isianCountInp.title = `Input cepat jumlah Isian benar (0–${s.jmlIsian})`;
             isianCountInp.ariaLabel = `Jumlah Isian benar untuk ${st.name}`;
-            isianCountInp.className = 'isian-count-input w-12 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 py-1 text-center focus:border-primary focus:ring-primary';
+            isianCountInp.className = 'isian-count-input no-spin w-11 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
 
             const applyIsianCount = (rawVal, normalizeInput) => {
               const clamped = Math.min(s.jmlIsian, Math.max(0, parseInt(rawVal || '0', 10) || 0));
               for (let i = 0; i < s.jmlIsian; i++) {
                 st.isian[i] = i < clamped ? 1 : 0;
                 const qNum = getQuestionNumber('isian', i, s);
-                isianBtns[i].className = 'min-w-[24px] h-6 px-1 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(st.isian[i]);
+                isianBtns[i].className = 'w-[26px] h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(st.isian[i]);
                 isianBtns[i].title = 'Isian No. ' + qNum + ': ' + pillLabel(st.isian[i]);
               }
               if (normalizeInput) isianCountInp.value = String(clamped);
@@ -1389,7 +1397,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             inp.dataset.uraianRow = String(idx);
             inp.dataset.uraianCol = String(q);
             inp.ariaLabel = 'Skor Uraian No. ' + qNum + ' untuk ' + st.name;
-            inp.className = 'uraian-score-input w-14 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
+            inp.className = 'uraian-score-input no-spin w-12 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
 
             inp.addEventListener('focus', () => inp.select());
 
