@@ -106,6 +106,10 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+    }
     input[type="number"].no-spin::-webkit-inner-spin-button,
     input[type="number"].no-spin::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -113,6 +117,98 @@
     }
     input[type="number"].no-spin {
       -moz-appearance: textfield;
+    }
+
+    /* Fluid Responsive Table -> Adaptive Cards below 1024px */
+    @media (max-width: 1023px) {
+      .fluid-table,
+      .fluid-table tbody,
+      .fluid-table tr,
+      .fluid-table td {
+        display: block;
+        width: 100%;
+      }
+      .fluid-table thead {
+        display: none;
+      }
+      .fluid-table tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 12px;
+        padding: 12px;
+        background-color: #F8FAFC;
+      }
+      .fluid-table tbody > tr {
+        display: flex;
+        flex-direction: column;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 12px;
+        gap: 8px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      }
+      .fluid-table tbody > tr > td {
+        padding: 4px 0 !important;
+        border: none !important;
+        text-align: left !important;
+        min-width: 0 !important;
+        white-space: normal !important;
+      }
+      .fluid-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 4px;
+      }
+      .fluid-table td.cell-inline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 8px !important;
+        background-color: #F8FAFC;
+        border-radius: 4px;
+      }
+      .fluid-table td.cell-inline::before {
+        margin-bottom: 0;
+      }
+      .fluid-table td.cell-header-no {
+        display: none;
+      }
+      .fluid-table td.cell-header-name {
+        padding-bottom: 8px !important;
+        border-bottom: 1px solid #E2E8F0 !important;
+      }
+      .fluid-table .fluid-pill-outer {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100%;
+      }
+      .fluid-table .fluid-pill-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(28px, 1fr)) !important;
+        width: 100% !important;
+      }
+      .fluid-table .fluid-pill-grid > button {
+        width: 100% !important;
+        height: 28px !important;
+      }
+      .fluid-table .fluid-count-wrap {
+        flex-direction: row !important;
+        justify-content: space-between;
+        border-left: none !important;
+        border-top: 1px dashed #E2E8F0;
+        padding-left: 0 !important;
+        padding-top: 6px;
+        width: 100%;
+      }
+      .fluid-table .fluid-uraian-wrap {
+        flex-wrap: wrap !important;
+      }
     }
   </style>
 </head>
@@ -355,9 +451,9 @@
         </div>
       </div>
 
-      <!-- Sticky-Header Grading Table -->
-      <div class="w-full overflow-x-auto max-h-[620px]">
-        <table class="w-full border-collapse text-left">
+      <!-- Sticky-Header Grading Table (Fluid Cards on <1024px) -->
+      <div class="w-full overflow-x-auto lg:max-h-[68vh]">
+        <table id="grading-table" class="fluid-table w-full border-collapse text-left">
           <thead class="bg-surface-muted border-b border-outline-variant sticky top-0 z-20">
             <tr>
               <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted w-10 text-center">No</th>
@@ -478,9 +574,9 @@
         </div>
       </div>
 
-      <!-- Sticky-Header Item Analysis Table -->
-      <div class="w-full overflow-x-auto max-h-[540px]">
-        <table class="w-full border-collapse text-left">
+      <!-- Sticky-Header Item Analysis Table (Fluid Cards on <1024px) -->
+      <div class="w-full overflow-x-auto lg:max-h-[65vh]">
+        <table id="analysis-table" class="fluid-table w-full border-collapse text-left">
           <thead class="bg-surface-muted border-b border-outline-variant sticky top-0 z-20">
             <tr>
               <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted whitespace-nowrap">Butir Soal</th>
@@ -694,7 +790,7 @@
       </div>
 
       <!-- Sticky-Header Semester Table -->
-      <div class="w-full overflow-x-auto max-h-[620px]">
+      <div class="w-full overflow-x-auto lg:max-h-[68vh]">
         <table class="w-full border-collapse text-left">
           <thead id="semester-thead" class="bg-surface-muted border-b border-outline-variant sticky top-0 z-20">
             <!-- Populated dynamically -->
@@ -1193,33 +1289,42 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // No
           const tdNo = document.createElement('td');
-          tdNo.className = 'px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-center tabular-nums';
+          tdNo.className = 'cell-header-no px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-center tabular-nums';
           tdNo.textContent = String(idx + 1);
           tr.appendChild(tdNo);
 
           // Nama Siswa (editable inline)
           const tdName = document.createElement('td');
-          tdName.className = 'px-2 py-1.5 whitespace-nowrap';
+          tdName.className = 'cell-header-name px-2 py-1.5 whitespace-nowrap';
+          const nameRowWrap = document.createElement('div');
+          nameRowWrap.className = 'flex items-center gap-2';
+          const mobileNoBadge = document.createElement('span');
+          mobileNoBadge.className = 'lg:hidden inline-flex items-center justify-center w-6 h-6 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md shrink-0 tabular-nums';
+          mobileNoBadge.textContent = String(idx + 1);
+          nameRowWrap.appendChild(mobileNoBadge);
+
           const nameInput = document.createElement('input');
           nameInput.type = 'text';
           nameInput.value = st.name;
-          nameInput.className = 'w-full min-w-[155px] bg-transparent border border-transparent hover:border-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary rounded-sm px-1.5 py-1 text-body-md font-title text-on-surface';
+          nameInput.className = 'w-full min-w-[140px] bg-transparent border border-transparent hover:border-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary rounded-sm px-1.5 py-1 text-body-md font-title text-on-surface';
           nameInput.addEventListener('input', (e) => {
             st.name = e.target.value;
             saveState();
           });
-          tdName.appendChild(nameInput);
+          nameRowWrap.appendChild(nameInput);
+          tdName.appendChild(nameRowWrap);
           tr.appendChild(tdName);
 
           // PG Pills + Quick Benar Count Input
           const tdPg = document.createElement('td');
+          tdPg.setAttribute('data-label', `Pilihan Ganda (${s.jmlPg} Soal)`);
           tdPg.className = 'px-3 py-2.5 align-middle';
           const pgOuter = document.createElement('div');
-          pgOuter.className = 'inline-flex items-center gap-3';
+          pgOuter.className = 'fluid-pill-outer inline-flex items-center gap-3';
 
           const pgWrap = document.createElement('div');
           const pgCols = s.jmlPg > 0 ? Math.min(s.jmlPg, 10) : 1;
-          pgWrap.className = 'grid gap-1 shrink-0';
+          pgWrap.className = 'fluid-pill-grid grid gap-1 shrink-0';
           pgWrap.style.gridTemplateColumns = `repeat(${pgCols}, 26px)`;
           const pgBtns = [];
           let pgBenarCount = 0;
@@ -1244,10 +1349,10 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           if (s.jmlPg > 0) {
             const pgCountWrap = document.createElement('div');
-            pgCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
+            pgCountWrap.className = 'fluid-count-wrap inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
             const pgLbl = document.createElement('span');
             pgLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-1';
-            pgLbl.textContent = 'Benar';
+            pgLbl.textContent = 'Jml Benar PG';
             pgCountWrap.appendChild(pgLbl);
 
             const pgCountInp = document.createElement('input');
@@ -1259,7 +1364,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             pgCountInp.dataset.pgCountRow = String(idx);
             pgCountInp.title = `Input cepat jumlah PG benar (0–${s.jmlPg})`;
             pgCountInp.ariaLabel = `Jumlah PG benar untuk ${st.name}`;
-            pgCountInp.className = 'pg-count-input no-spin w-11 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
+            pgCountInp.className = 'pg-count-input no-spin w-12 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
 
             const applyPgCount = (rawVal, normalizeInput) => {
               const clamped = Math.min(s.jmlPg, Math.max(0, parseInt(rawVal || '0', 10) || 0));
@@ -1293,13 +1398,14 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // Isian Singkat Pills + Quick Benar Count Input
           const tdIsian = document.createElement('td');
+          tdIsian.setAttribute('data-label', `Isian Singkat (${s.jmlIsian} Soal)`);
           tdIsian.className = 'px-3 py-2.5 align-middle';
           const isianOuter = document.createElement('div');
-          isianOuter.className = 'inline-flex items-center gap-3';
+          isianOuter.className = 'fluid-pill-outer inline-flex items-center gap-3';
 
           const isianWrap = document.createElement('div');
           const isianCols = s.jmlIsian > 10 ? 8 : Math.max(1, Math.min(s.jmlIsian, 5));
-          isianWrap.className = 'grid gap-1 shrink-0';
+          isianWrap.className = 'fluid-pill-grid grid gap-1 shrink-0';
           isianWrap.style.gridTemplateColumns = `repeat(${isianCols}, 26px)`;
           const isianBtns = [];
           let isianBenarCount = 0;
@@ -1325,10 +1431,10 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           if (s.jmlIsian > 0) {
             const isianCountWrap = document.createElement('div');
-            isianCountWrap.className = 'inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
+            isianCountWrap.className = 'fluid-count-wrap inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
             const isianLbl = document.createElement('span');
             isianLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-1';
-            isianLbl.textContent = 'Benar';
+            isianLbl.textContent = 'Jml Benar Isian';
             isianCountWrap.appendChild(isianLbl);
 
             const isianCountInp = document.createElement('input');
@@ -1340,7 +1446,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             isianCountInp.dataset.isianCountRow = String(idx);
             isianCountInp.title = `Input cepat jumlah Isian benar (0–${s.jmlIsian})`;
             isianCountInp.ariaLabel = `Jumlah Isian benar untuk ${st.name}`;
-            isianCountInp.className = 'isian-count-input no-spin w-11 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
+            isianCountInp.className = 'isian-count-input no-spin w-12 h-7 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-title tabular-nums px-1 text-center focus:border-primary focus:ring-primary';
 
             const applyIsianCount = (rawVal, normalizeInput) => {
               const clamped = Math.min(s.jmlIsian, Math.max(0, parseInt(rawVal || '0', 10) || 0));
@@ -1375,9 +1481,10 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // Isian Uraian Inputs (with Tab / Shift+Tab / Enter navigation)
           const tdUraian = document.createElement('td');
-          tdUraian.className = 'px-3 py-2';
+          tdUraian.setAttribute('data-label', `Isian Uraian (${s.jmlUraian} Soal)`);
+          tdUraian.className = 'px-3 py-2 align-middle';
           const uraianWrap = document.createElement('div');
-          uraianWrap.className = 'flex items-end gap-1.5';
+          uraianWrap.className = 'fluid-uraian-wrap flex items-end gap-1.5';
           for (let q = 0; q < s.jmlUraian; q++) {
             const qNum = getQuestionNumber('uraian', q, s);
             const cellWrap = document.createElement('div');
@@ -1443,10 +1550,12 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // Skor PG, Skor Isian, Skor Uraian
           const scoreAttrNames = ['data-row-skor-pg', 'data-row-skor-isian', 'data-row-skor-uraian'];
+          const scoreLabels = ['Skor PG', 'Skor Isian', 'Skor Uraian'];
           [row.skorPg, row.skorIsian, row.skorUraian].forEach((val, sIdx) => {
             const td = document.createElement('td');
             td.setAttribute(scoreAttrNames[sIdx], String(idx));
-            td.className = 'px-2.5 py-2.5 text-right tabular-nums text-body-sm font-body text-on-surface-muted';
+            td.setAttribute('data-label', scoreLabels[sIdx]);
+            td.className = 'cell-inline px-2.5 py-2.5 text-right tabular-nums text-body-sm font-body text-on-surface-muted';
             td.textContent = fmtNum(val);
             tr.appendChild(td);
           });
@@ -1454,14 +1563,16 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
           // Nilai Murni
           const tdMurni = document.createElement('td');
           tdMurni.setAttribute('data-row-murni', String(idx));
-          tdMurni.className = 'px-3 py-2.5 text-right tabular-nums text-body-sm font-title text-on-surface';
+          tdMurni.setAttribute('data-label', 'Nilai Murni');
+          tdMurni.className = 'cell-inline px-3 py-2.5 text-right tabular-nums text-body-sm font-title text-on-surface';
           tdMurni.textContent = row.murni.toFixed(2);
           tr.appendChild(tdMurni);
 
           // Nilai Akhir (Katrol)
           const tdAkhir = document.createElement('td');
           tdAkhir.setAttribute('data-row-akhir', String(idx));
-          tdAkhir.className = 'px-3 py-2.5 text-right tabular-nums';
+          tdAkhir.setAttribute('data-label', 'Nilai Akhir (Katrol)');
+          tdAkhir.className = 'cell-inline px-3 py-2.5 text-right tabular-nums';
           if (row.boosted) {
             tdAkhir.innerHTML =
               '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-headline text-body-md">' +
@@ -1640,12 +1751,12 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
           }
 
           tr.innerHTML =
-            '<td class="px-3 py-2.5 text-body-md font-title text-on-surface tabular-nums whitespace-nowrap">' + it.label + '</td>' +
-            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface-muted whitespace-nowrap">' + it.kategoriLabel + '</td>' +
-            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface text-right tabular-nums whitespace-nowrap">' + it.benarText + '</td>' +
-            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-right tabular-nums">' + it.salahText + '</td>' +
-            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-right tabular-nums">' + it.kosongText + '</td>' +
-            '<td class="px-3 py-2.5">' +
+            '<td class="cell-header-name px-3 py-2.5 text-body-md font-title text-on-surface tabular-nums whitespace-nowrap">' + it.label + ' <span class="lg:hidden font-body text-body-sm text-on-surface-muted font-normal">(' + it.kategoriLabel + ')</span></td>' +
+            '<td data-label="Kategori" class="cell-inline hidden lg:table-cell px-3 py-2.5 text-body-sm font-body text-on-surface-muted whitespace-nowrap">' + it.kategoriLabel + '</td>' +
+            '<td data-label="Benar / Rata-rata" class="cell-inline px-3 py-2.5 text-body-sm font-body text-on-surface text-right tabular-nums whitespace-nowrap">' + it.benarText + '</td>' +
+            '<td data-label="Salah" class="cell-inline px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-right tabular-nums">' + it.salahText + '</td>' +
+            '<td data-label="Kosong" class="cell-inline px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-right tabular-nums">' + it.kosongText + '</td>' +
+            '<td data-label="Persentase Ketuntasan" class="px-3 py-2.5">' +
               '<div class="flex items-center gap-2.5">' +
                 '<div class="flex-1 h-2 rounded-full bg-surface-muted overflow-hidden">' +
                   '<div class="h-full rounded-full ' + barColor + '" style="width: ' + it.pct + '%;"></div>' +
@@ -1653,10 +1764,10 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
                 '<span class="font-label text-label-md text-on-surface tabular-nums w-10 text-right">' + it.pct + '%</span>' +
               '</div>' +
             '</td>' +
-            '<td class="px-3 py-2.5 whitespace-nowrap">' +
+            '<td data-label="Tingkat Kesukaran" class="cell-inline px-3 py-2.5 whitespace-nowrap">' +
               '<span class="px-2 py-0.5 rounded-sm font-label text-label-md ' + levelBadge + '">' + levelLabel + '</span>' +
             '</td>' +
-            '<td class="px-3 py-2.5 text-body-sm font-body whitespace-nowrap">' +
+            '<td data-label="Tindak Lanjut" class="cell-inline px-3 py-2.5 text-body-sm font-body whitespace-nowrap">' +
               '<span class="' + actionClass + '">' + actionLabel + '</span>' +
             '</td>';
 
@@ -1899,8 +2010,8 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
         // Table Header
         let headHtml = '<tr>';
-        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted w-10 text-center">No</th>';
-        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[175px]">Nama Siswa</th>';
+        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted w-10 text-center sticky left-0 z-30 bg-surface-muted">No</th>';
+        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[165px] sticky left-10 z-30 bg-surface-muted border-r border-outline-variant">Nama Siswa</th>';
 
         sem.uhColumns.forEach((col, i) => {
           const safeLabel = (col.label || '').replace(/"/g, '&quot;');
@@ -1938,13 +2049,13 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
           // No
           const tdNo = document.createElement('td');
-          tdNo.className = 'px-3 py-2 text-body-sm text-on-surface-muted text-center tabular-nums';
+          tdNo.className = 'px-3 py-2 text-body-sm text-on-surface-muted text-center tabular-nums sticky left-0 z-10 bg-surface';
           tdNo.textContent = String(rowIdx + 1);
           tr.appendChild(tdNo);
 
           // Nama
           const tdName = document.createElement('td');
-          tdName.className = 'px-2 py-1.5 whitespace-nowrap';
+          tdName.className = 'px-2 py-1.5 whitespace-nowrap sticky left-10 z-10 bg-surface border-r border-outline-variant';
           const nameInp = document.createElement('input');
           nameInp.type = 'text';
           nameInp.value = st.name;
@@ -1970,7 +2081,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             inp.placeholder = '—';
             inp.dataset.semRow = String(rowIdx);
             inp.dataset.semCol = String(cIdx);
-            inp.className = 'sem-score-input w-16 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
+            inp.className = 'sem-score-input no-spin w-14 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
 
             inp.addEventListener('input', (e) => {
               const parsed = parseScoreCell(e.target.value);
