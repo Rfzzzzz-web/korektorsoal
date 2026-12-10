@@ -216,7 +216,7 @@
 
   <!-- Top Header Bar -->
   <header class="bg-surface border-b border-outline-variant sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg">
+    <div class="w-full px-4 sm:px-gutter-lg">
       <!-- Row 1: Brand & Primary Actions -->
       <div class="flex flex-wrap items-center justify-between gap-3 py-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -279,7 +279,7 @@
   </header>
 
   <!-- ==================== 1. KOREKTOR LEMBAR JAWAB ==================== -->
-  <main id="view-korektor" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+  <main id="view-korektor" class="flex-1 w-full px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
 
     <!-- Collapsible Card: Pengaturan Soal & Katrol Nilai -->
     <section id="panel-pengaturan" aria-labelledby="heading-pengaturan" class="bg-surface border border-outline-variant rounded shadow-sm p-gutter-md">
@@ -478,7 +478,7 @@
   </main>
 
   <!-- ==================== 3. REKAPITULASI & ANALISIS BUTIR SOAL ==================== -->
-  <main id="view-analisis" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+  <main id="view-analisis" class="hidden flex-1 w-full px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
 
     <!-- Page Section Heading -->
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -599,7 +599,7 @@
   </main>
 
   <!-- ==================== 2. PENGOLAH NILAI SEMESTER ==================== -->
-  <main id="view-semester" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+  <main id="view-semester" class="hidden flex-1 w-full px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
 
     <!-- Collapsible Card: Pengaturan Bobot Rapor & Katrol Semester -->
     <section id="panel-sem-pengaturan" aria-labelledby="heading-sem-pengaturan" class="bg-surface border border-outline-variant rounded shadow-sm p-gutter-md">
@@ -806,7 +806,7 @@
 
   <!-- Footer Credit / Identitas Pembuat Aplikasi & Keamanan Data -->
   <footer class="bg-surface border-t border-outline-variant mt-auto">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-3 flex flex-col lg:flex-row items-center justify-between gap-2.5 text-label-md font-label text-on-surface-muted">
+    <div class="w-full px-4 sm:px-gutter-lg py-3 flex flex-col lg:flex-row items-center justify-between gap-2.5 text-label-md font-label text-on-surface-muted">
       <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
         <span id="autosave-status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-benar-container text-on-benar-container font-label text-label-sm">
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cloud_done</span>
@@ -1352,7 +1352,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             pgCountWrap.className = 'fluid-count-wrap inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
             const pgLbl = document.createElement('span');
             pgLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-1';
-            pgLbl.textContent = 'Jml Benar PG';
+            pgLbl.textContent = 'Benar';
             pgCountWrap.appendChild(pgLbl);
 
             const pgCountInp = document.createElement('input');
@@ -1434,7 +1434,7 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             isianCountWrap.className = 'fluid-count-wrap inline-flex flex-col items-center shrink-0 pl-2.5 border-l border-outline-variant';
             const isianLbl = document.createElement('span');
             isianLbl.className = 'text-[10px] font-label text-on-surface-muted leading-none mb-1';
-            isianLbl.textContent = 'Jml Benar Isian';
+            isianLbl.textContent = 'Benar';
             isianCountWrap.appendChild(isianLbl);
 
             const isianCountInp = document.createElement('input');
