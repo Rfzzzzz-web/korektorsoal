@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Korektor Lembar Jawab — Sistem Korektor Lembar Jawab &amp; Pengolah Nilai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2563EB',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#DBE1FF',
+            'on-primary-container': '#00174B',
+            'secondary': '#1E40AF',
+            'on-secondary': '#FFFFFF',
+            'background': '#F8FAFC',
+            'on-background': '#0F172A',
+            'surface': '#FFFFFF',
+            'on-surface': '#0F172A',
+            'surface-muted': '#F1F5F9',
+            'on-surface-muted': '#475569',
+            'outline': '#CBD5E1',
+            'outline-variant': '#E2E8F0',
+            'accent': '#F59E0B',
+            'on-accent': '#1F1200',
+            'accent-container': '#FEF3C7',
+            'on-accent-container': '#653E00',
+            'benar': '#16A34A',
+            'on-benar': '#FFFFFF',
+            'benar-container': '#DCFCE7',
+            'on-benar-container': '#003914',
+            'salah': '#DC2626',
+            'on-salah': '#FFFFFF',
+            'salah-container': '#FEE2E2',
+            'on-salah-container': '#690005',
+            'netral-pill': '#94A3B8',
+            'on-netral-pill': '#0F172A',
+            'netral-pill-container': '#F1F5F9',
+            'on-netral-pill-container': '#334155',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          fontSize: {
+            'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header class="bg-surface border-b border-outline-variant sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg">
+      <!-- Row 1: Brand & Primary Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-headline text-headline-md text-on-surface leading-tight truncate">
+              Sistem Korektor Lembar Jawab &amp; Pengolah Nilai
+            </h1>
+            <p class="font-label text-label-md text-on-surface-muted truncate">
+              Meja Kerja Penilaian Guru SD • SDN 4 Suci
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-toggle-settings" type="button" aria-expanded="true" aria-controls="panel-pengaturan" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">tune</span>
+            <span class="font-label text-label-lg">Pengaturan Soal</span>
+          </button>
+
+          <button id="btn-back-korektor" type="button" class="hidden inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg">Kembali ke Korektor</span>
+          </button>
+
+          <button id="btn-toggle-sem-settings" type="button" aria-expanded="true" aria-controls="panel-sem-pengaturan" class="hidden inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">tune</span>
+            <span class="font-label text-label-lg">Pengaturan Bobot &amp; Katrol</span>
+          </button>
+
+          <button id="btn-copy-table" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            <span id="btn-copy-label" class="font-label text-label-lg">Salin Tabel ke Clipboard</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Clean Tab Navigation Bar -->
+      <nav aria-label="Navigasi halaman" class="flex items-center gap-1 border-t border-outline-variant overflow-x-auto -mb-px">
+        <button id="nav-korektor" type="button" aria-current="page" class="inline-flex items-center gap-2 px-3.5 py-2.5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+          <span>1. Korektor Lembar Jawab</span>
+        </button>
+
+        <button id="nav-analisis" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface hover:border-outline font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+          <span>Analisis Butir Soal</span>
+        </button>
+
+        <span class="h-4 w-px bg-outline-variant mx-1.5 shrink-0" aria-hidden="true"></span>
+
+        <button id="nav-semester" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface hover:border-outline font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_chart</span>
+          <span>2. Pengolah Nilai Semester</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 1. KOREKTOR LEMBAR JAWAB ==================== -->
+  <main id="view-korektor" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+
+    <!-- Collapsible Card: Pengaturan Soal & Katrol Nilai -->
+    <section id="panel-pengaturan" aria-labelledby="heading-pengaturan" class="bg-surface border border-outline-variant rounded shadow-sm p-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-outline-variant">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">settings</span>
+          <h2 id="heading-pengaturan" class="font-headline text-headline-md text-on-surface">
+            Pengaturan Soal &amp; Katrol Nilai
+          </h2>
+          <span id="badge-katrol-aktif" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-label text-label-md border border-accent">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">trending_up</span>
+            <span id="badge-katrol-text">Katrol Aktif (KKTP 75)</span>
+          </span>
+        </div>
+        <button id="btn-collapse-settings" type="button" class="inline-flex items-center gap-1 text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span>Tutup Panel</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_less</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+        <!-- Left: Struktur Soal & Skor Maksimum (Tanpa Bobot Persentase) -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="input-jml-pg" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Jumlah PG
+            </label>
+            <input id="input-jml-pg" type="number" min="0" max="50" value="10" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+          <div>
+            <label for="input-jml-isian" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Jumlah Isian Singkat
+            </label>
+            <input id="input-jml-isian" type="number" min="0" max="30" value="5" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+          <div>
+            <label for="input-jml-uraian" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Jumlah Uraian
+            </label>
+            <input id="input-jml-uraian" type="number" min="0" max="15" value="2" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+          <div>
+            <label for="input-skala-max" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Skala Maksimal
+            </label>
+            <input id="input-skala-max" type="number" min="10" max="1000" value="100" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+
+          <div>
+            <label for="input-skor-pg" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Skor / Soal PG
+            </label>
+            <input id="input-skor-pg" type="number" min="0" max="100" step="0.5" value="1" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+          <div>
+            <label for="input-skor-isian" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Skor / Soal Isian
+            </label>
+            <input id="input-skor-isian" type="number" min="0" max="100" step="0.5" value="1" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+          <div>
+            <label for="input-skor-uraian" class="block font-label text-label-md text-on-surface-muted mb-1">
+              Maks / Soal Uraian
+            </label>
+            <input id="input-skor-uraian" type="number" min="1" max="100" step="0.5" value="10" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+          </div>
+          <div class="flex flex-col justify-end">
+            <div class="px-3 py-1.5 rounded bg-surface-muted border border-outline-variant flex items-center justify-between" title="Nilai Murni = (Skor Perolehan ÷ Skor Maksimum) × Skala Maksimal">
+              <span class="font-label text-label-md text-on-surface-muted">Skor Maks</span>
+              <span id="total-skor-maks-label" class="font-title text-title-md text-on-surface tabular-nums">35</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Katrol Nilai -->
+        <div class="lg:col-span-5 bg-background border border-outline-variant rounded p-3.5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="toggle-katrol" class="flex items-center gap-2 cursor-pointer">
+              <input id="toggle-katrol" type="checkbox" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary" />
+              <span class="font-title text-title-md text-on-surface">Aktifkan Katrol Nilai</span>
+            </label>
+            <span class="font-label text-label-md text-on-accent-container bg-accent-container px-2 py-0.5 rounded-sm">
+              Penyesuaian Otomatis
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="select-metode-katrol" class="block font-label text-label-md text-on-surface-muted mb-1">
+                Metode Katrol
+              </label>
+              <select id="select-metode-katrol" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-sm px-3 py-1.5 focus:border-primary focus:ring-primary">
+                <option value="kktp" selected>Katrol Batas KKTP</option>
+                <option value="interpolasi">Interpolasi Linear</option>
+                <option value="poin_tetap">Penambahan Poin Tetap</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-kktp" class="block font-label text-label-md text-on-surface-muted mb-1">
+                Nilai KKTP
+              </label>
+              <input id="input-kktp" type="number" min="0" max="100" value="75" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+            </div>
+          </div>
+
+          <!-- Extra param row for Interpolasi / Poin Tetap -->
+          <div id="katrol-extra-interpolasi" class="hidden grid grid-cols-2 gap-3 pt-1 border-t border-outline-variant">
+            <div>
+              <label for="input-target-min" class="block font-label text-label-sm text-on-surface-muted mb-0.5">Target Minimum</label>
+              <input id="input-target-min" type="number" min="0" max="100" value="75" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-sm tabular-nums px-2.5 py-1 focus:border-primary focus:ring-primary" />
+            </div>
+            <div>
+              <label for="input-target-max" class="block font-label text-label-sm text-on-surface-muted mb-0.5">Target Maksimum</label>
+              <input id="input-target-max" type="number" min="0" max="100" value="95" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-sm tabular-nums px-2.5 py-1 focus:border-primary focus:ring-primary" />
+            </div>
+          </div>
+          <div id="katrol-extra-poin" class="hidden flex items-center justify-between gap-3 pt-1 border-t border-outline-variant">
+            <label for="input-poin-tetap" class="font-label text-label-sm text-on-surface-muted">Tambahan Poin Tetap (+)</label>
+            <input id="input-poin-tetap" type="number" min="0" max="100" value="5" class="w-24 rounded border-outline bg-surface text-on-surface font-body text-body-sm tabular-nums px-2.5 py-1 text-center focus:border-primary focus:ring-primary" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Grading Workspace Table Card -->
+    <section class="bg-surface border border-outline-variant rounded shadow-sm flex flex-col">
+      <!-- Table Toolbar -->
+      <div class="px-gutter-md py-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Lembar Koreksi Siswa
+          </h2>
+          <div class="flex flex-wrap items-center gap-3 text-label-md font-label">
+            <span class="inline-flex items-center gap-1.5 text-on-surface-muted">
+              <span class="w-3 h-3 rounded-sm bg-benar inline-block" aria-hidden="true"></span>
+              <span>Benar</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-on-surface-muted">
+              <span class="w-3 h-3 rounded-sm bg-salah inline-block" aria-hidden="true"></span>
+              <span>Salah</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-on-surface-muted">
+              <span class="w-3 h-3 rounded-sm bg-netral-pill inline-block" aria-hidden="true"></span>
+              <span>Tidak Dijawab</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-add-student" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg">Tambah Siswa</span>
+          </button>
+
+          <button id="btn-open-paste-modal" type="button" class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">playlist_add</span>
+            <span class="font-label text-label-lg">Tempel Daftar Nama Siswa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky-Header Grading Table -->
+      <div class="w-full overflow-x-auto max-h-[620px]">
+        <table class="w-full border-collapse text-left">
+          <thead class="bg-surface-muted border-b border-outline-variant sticky top-0 z-20">
+            <tr>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted w-10 text-center">No</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[170px]">Nama Siswa</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[260px]">Pilihan Ganda (Klik untuk Ubah Status)</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[140px]">Isian Singkat</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[125px]">Isian Uraian</th>
+              <th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Skor PG</th>
+              <th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Skor Isian</th>
+              <th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Skor Uraian</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Nilai Murni</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface text-right whitespace-nowrap">Nilai Akhir (Katrol)</th>
+            </tr>
+          </thead>
+          <tbody id="grading-tbody" class="divide-y divide-outline-variant">
+            <!-- Populated by script -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 3. REKAPITULASI & ANALISIS BUTIR SOAL ==================== -->
+  <main id="view-analisis" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+
+    <!-- Page Section Heading -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-headline text-headline-lg text-on-surface">
+          Rekapitulasi &amp; Analisis Butir Soal
+        </h2>
+        <p id="analisis-subtitle" class="font-body text-body-sm text-on-surface-muted mt-0.5">
+          Ringkasan capaian kelas dan tingkat ketuntasan per butir soal.
+        </p>
+      </div>
+      <span id="analisis-warning-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-sm bg-accent-container text-on-accent-container border border-accent font-label text-label-md">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+        <span id="analisis-warning-text">0 butir soal perlu pembahasan ulang (&lt; 60% benar)</span>
+      </span>
+    </div>
+
+    <!-- Summary KPI Cards (4-column Grid) -->
+    <section aria-label="Ringkasan nilai kelas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+      <article class="h-full bg-surface border border-outline-variant rounded shadow-sm p-gutter-md flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-md text-on-surface-muted">Rata-rata Kelas</span>
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">analytics</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-avg-akhir" class="font-headline text-headline-lg text-on-surface tabular-nums">0.00</span>
+          <span id="kpi-avg-murni" class="font-body text-body-sm text-on-surface-muted tabular-nums">(Murni 0.00)</span>
+        </div>
+        <p id="kpi-avg-delta" class="font-label text-label-md text-on-benar-container bg-benar-container px-2 py-0.5 rounded-sm w-fit tabular-nums">
+          +0.00 poin setelah katrol
+        </p>
+      </article>
+
+      <article class="h-full bg-surface border border-outline-variant rounded shadow-sm p-gutter-md flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="kpi-kktp-title" class="font-label text-label-md text-on-surface-muted">Ketuntasan KKTP (75)</span>
+          <span class="material-symbols-outlined text-[18px] text-benar" aria-hidden="true">verified</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-tuntas-akhir" class="font-headline text-headline-lg text-on-surface tabular-nums">0 / 0 Siswa</span>
+          <span id="kpi-tuntas-pct" class="font-body text-body-sm text-on-surface-muted tabular-nums">(0%)</span>
+        </div>
+        <p id="kpi-tuntas-murni" class="font-label text-label-md text-on-accent-container bg-accent-container px-2 py-0.5 rounded-sm w-fit tabular-nums">
+          Murni tuntas: 0 / 0 (0%)
+        </p>
+      </article>
+
+      <article class="h-full bg-surface border border-outline-variant rounded shadow-sm p-gutter-md flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-md text-on-surface-muted">Nilai Tertinggi</span>
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">emoji_events</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-max-val" class="font-headline text-headline-lg text-primary tabular-nums">0.00</span>
+        </div>
+        <p id="kpi-max-name" class="font-body text-body-sm text-on-surface-muted">—</p>
+      </article>
+
+      <article class="h-full bg-surface border border-outline-variant rounded shadow-sm p-gutter-md flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-md text-on-surface-muted">Nilai Murni Terendah</span>
+          <span class="material-symbols-outlined text-[18px] text-salah" aria-hidden="true">trending_down</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpi-min-val" class="font-headline text-headline-lg text-on-surface tabular-nums">0.00</span>
+          <span id="kpi-min-katrol" class="font-body text-body-sm text-on-surface-muted tabular-nums"></span>
+        </div>
+        <p id="kpi-min-name" class="font-body text-body-sm text-on-surface-muted">—</p>
+      </article>
+    </section>
+
+    <!-- Main Item Analysis Card -->
+    <section class="bg-surface border border-outline-variant rounded shadow-sm flex flex-col">
+      <!-- Filter Toolbar -->
+      <div class="px-gutter-md py-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+        <div id="analysis-filter-tabs" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter kategori soal">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 font-label text-label-md text-on-surface-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-benar inline-block" aria-hidden="true"></span>
+            <span>Mudah (≥ 80%)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-primary inline-block" aria-hidden="true"></span>
+            <span>Sedang (60–79%)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-salah inline-block" aria-hidden="true"></span>
+            <span>Sukar (&lt; 60%)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Sticky-Header Item Analysis Table -->
+      <div class="w-full overflow-x-auto max-h-[540px]">
+        <table class="w-full border-collapse text-left">
+          <thead class="bg-surface-muted border-b border-outline-variant sticky top-0 z-20">
+            <tr>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted whitespace-nowrap">Butir Soal</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted whitespace-nowrap">Kategori</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Benar / Rata-rata</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Salah</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap">Kosong</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[200px]">Persentase Ketuntasan</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted whitespace-nowrap">Tingkat Kesukaran</th>
+              <th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted whitespace-nowrap">Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody id="analysis-tbody" class="divide-y divide-outline-variant">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 2. PENGOLAH NILAI SEMESTER ==================== -->
+  <main id="view-semester" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+
+    <!-- Collapsible Card: Pengaturan Bobot Rapor & Katrol Semester -->
+    <section id="panel-sem-pengaturan" aria-labelledby="heading-sem-pengaturan" class="bg-surface border border-outline-variant rounded shadow-sm p-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-outline-variant">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">settings</span>
+          <h2 id="heading-sem-pengaturan" class="font-headline text-headline-md text-on-surface">
+            Pengaturan Bobot Nilai Rapor &amp; Katrol Semester
+          </h2>
+          <span id="sem-badge-katrol" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-label text-label-md border border-accent">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">trending_up</span>
+            <span id="sem-badge-katrol-text">Katrol Aktif (KKTP 75)</span>
+          </span>
+        </div>
+        <button id="btn-collapse-sem-settings" type="button" class="inline-flex items-center gap-1 text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span>Tutup Panel</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_less</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+        <!-- Left (6 cols): Pembobotan Nilai Rapor & Opsi ASTS -->
+        <div class="lg:col-span-6 flex flex-col gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="sem-bobot-uh" class="block font-label text-label-md text-on-surface-muted mb-1">Bobot Rata UH (%)</label>
+              <input id="sem-bobot-uh" type="number" min="0" max="100" value="50" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+            </div>
+            <div>
+              <label for="sem-bobot-asts" class="block font-label text-label-md text-on-surface-muted mb-1">Bobot ASTS (%)</label>
+              <input id="sem-bobot-asts" type="number" min="0" max="100" value="25" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+            </div>
+            <div>
+              <label for="sem-bobot-asas" class="block font-label text-label-md text-on-surface-muted mb-1">Bobot ASAS (%)</label>
+              <input id="sem-bobot-asas" type="number" min="0" max="100" value="25" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+            </div>
+            <div class="flex flex-col justify-end">
+              <div id="sem-total-bobot-box" class="px-3 py-1.5 rounded bg-benar-container border border-benar flex items-center justify-between">
+                <span class="font-label text-label-md text-on-benar-container">Total</span>
+                <span id="sem-total-bobot-val" class="font-title text-title-md text-on-benar-container tabular-nums">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant">
+            <label for="sem-toggle-asts-rem" class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="sem-toggle-asts-rem" type="checkbox" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary" />
+              <span class="font-body text-body-sm text-on-surface">Aktifkan kolom <strong>ASTS Susulan / Perbaikan</strong> (ambil nilai tertinggi)</span>
+            </label>
+            <span id="sem-bobot-warn" class="hidden font-label text-label-sm text-on-accent-container bg-accent-container px-2 py-0.5 rounded-sm border border-accent">
+              Total bobot harus 100%
+            </span>
+          </div>
+        </div>
+
+        <!-- Right (6 cols): Menu Katrol Nilai Semester -->
+        <div class="lg:col-span-6 bg-background border border-outline-variant rounded p-3.5 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="sem-toggle-katrol" class="flex items-center gap-2 cursor-pointer">
+              <input id="sem-toggle-katrol" type="checkbox" class="w-4 h-4 rounded-sm border-outline text-primary focus:ring-primary" />
+              <span class="font-title text-title-md text-on-surface">Aktifkan Katrol Nilai Semester</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <label for="sem-katrol-target" class="font-label text-label-sm text-on-surface-muted">Target:</label>
+              <select id="sem-katrol-target" class="rounded-sm border-outline bg-surface text-on-surface font-label text-label-md px-2 py-0.5 focus:border-primary focus:ring-primary">
+                <option value="rapor" selected>Nilai Rapor Murni</option>
+                <option value="asts">Nilai ASTS</option>
+                <option value="asas">Nilai ASAS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="sem-metode-katrol" class="block font-label text-label-md text-on-surface-muted mb-1">Metode Katrol</label>
+              <select id="sem-metode-katrol" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-sm px-3 py-1.5 focus:border-primary focus:ring-primary">
+                <option value="kktp" selected>Katrol Batas KKTP</option>
+                <option value="interpolasi">Interpolasi Linear</option>
+                <option value="poin_tetap">Penambahan Poin Tetap</option>
+              </select>
+            </div>
+            <div>
+              <label for="sem-kktp" class="block font-label text-label-md text-on-surface-muted mb-1">Nilai KKTP</label>
+              <input id="sem-kktp" type="number" min="0" max="100" value="75" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md tabular-nums px-3 py-1.5 focus:border-primary focus:ring-primary" />
+            </div>
+          </div>
+
+          <!-- Extra param row for Interpolasi / Poin Tetap -->
+          <div id="sem-katrol-extra-interpolasi" class="hidden grid grid-cols-2 gap-3 pt-1 border-t border-outline-variant">
+            <div>
+              <label for="sem-target-min" class="block font-label text-label-sm text-on-surface-muted mb-0.5">Target Minimum (KKTP)</label>
+              <input id="sem-target-min" type="number" min="0" max="100" value="75" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-sm tabular-nums px-2.5 py-1 focus:border-primary focus:ring-primary" />
+            </div>
+            <div>
+              <label for="sem-target-max" class="block font-label text-label-sm text-on-surface-muted mb-0.5">Target Maksimum</label>
+              <input id="sem-target-max" type="number" min="0" max="100" value="95" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-sm tabular-nums px-2.5 py-1 focus:border-primary focus:ring-primary" />
+            </div>
+          </div>
+          <div id="sem-katrol-extra-poin" class="hidden flex items-center justify-between gap-3 pt-1 border-t border-outline-variant">
+            <label for="sem-poin-tetap" class="font-label text-label-sm text-on-surface-muted">Tambahan Poin Tetap (+)</label>
+            <input id="sem-poin-tetap" type="number" min="0" max="100" value="5" class="w-24 rounded border-outline bg-surface text-on-surface font-body text-body-sm tabular-nums px-2.5 py-1 text-center focus:border-primary focus:ring-primary" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Strip (Compact Semester KPIs) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-surface border border-outline-variant rounded shadow-sm px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="font-label text-label-md text-on-surface-muted">Rata-rata Rapor Akhir</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="sem-kpi-avg-akhir" class="font-headline text-headline-lg text-on-surface tabular-nums">0.00</span>
+            <span id="sem-kpi-avg-murni" class="font-body text-body-sm text-on-surface-muted tabular-nums">(Murni 0.00)</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">analytics</span>
+      </div>
+      <div class="bg-surface border border-outline-variant rounded shadow-sm px-4 py-3 flex items-center justify-between">
+        <div>
+          <div id="sem-kpi-kktp-label" class="font-label text-label-md text-on-surface-muted">Tuntas KKTP (75)</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="sem-kpi-tuntas" class="font-headline text-headline-lg text-benar tabular-nums">0 / 0</span>
+            <span id="sem-kpi-tuntas-pct" class="font-body text-body-sm text-on-surface-muted tabular-nums">(0%)</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-benar" aria-hidden="true">verified</span>
+      </div>
+      <div class="bg-surface border border-outline-variant rounded shadow-sm px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="font-label text-label-md text-on-surface-muted">Nilai Tertinggi</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="sem-kpi-max" class="font-headline text-headline-lg text-primary tabular-nums">0.00</span>
+            <span id="sem-kpi-max-name" class="font-body text-label-sm text-on-surface-muted truncate max-w-[110px]">—</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">emoji_events</span>
+      </div>
+      <div class="bg-surface border border-outline-variant rounded shadow-sm px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="font-label text-label-md text-on-surface-muted">Murni Terendah</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="sem-kpi-min" class="font-headline text-headline-lg text-salah tabular-nums">0.00</span>
+            <span id="sem-kpi-min-name" class="font-body text-label-sm text-on-surface-muted truncate max-w-[110px]">—</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[22px] text-salah" aria-hidden="true">trending_down</span>
+      </div>
+    </section>
+
+    <!-- Main Semester Table Card -->
+    <section class="bg-surface border border-outline-variant rounded shadow-sm flex flex-col">
+      <!-- Toolbar -->
+      <div class="px-gutter-md py-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sem-add-uh" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Tambah Kolom UH</span>
+          </button>
+
+          <button id="btn-sem-sync-students" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted font-label text-label-lg transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">sync</span>
+            <span>Tarik Daftar Siswa dari Halaman 1</span>
+          </button>
+
+          <div class="inline-flex items-center rounded border border-outline bg-surface shadow-sm overflow-hidden">
+            <select id="sem-import-p1-target" aria-label="Pilih kolom tujuan impor nilai Halaman 1" class="border-0 bg-surface-muted text-on-surface font-label text-label-md py-1.5 pl-2.5 pr-7 focus:ring-0">
+              <option value="asas">Ke ASAS</option>
+              <option value="asts">Ke ASTS</option>
+            </select>
+            <button id="btn-sem-import-p1-scores" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface hover:bg-surface-muted text-on-surface font-label text-label-md border-l border-outline transition-colors">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
+              <span>Tarik Nilai Hal. 1</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="hidden md:inline-flex items-center gap-1 font-label text-label-sm text-on-surface-muted bg-surface-muted px-2.5 py-1 rounded-sm border border-outline-variant">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_paste</span>
+            <span>Tips: Klik sel lalu Ctrl+V untuk tempel massal dari Excel/Sheets</span>
+          </span>
+          <button id="btn-sem-add-student" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface text-on-surface border border-outline hover:bg-surface-muted font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person_add</span>
+            <span>Siswa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky-Header Semester Table -->
+      <div class="w-full overflow-x-auto max-h-[620px]">
+        <table class="w-full border-collapse text-left">
+          <thead id="semester-thead" class="bg-surface-muted border-b border-outline-variant sticky top-0 z-20">
+            <!-- Populated dynamically -->
+          </thead>
+          <tbody id="semester-tbody" class="divide-y divide-outline-variant">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Credit / Identitas Pembuat Aplikasi & Keamanan Data -->
+  <footer class="bg-surface border-t border-outline-variant mt-auto">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-gutter-lg py-3 flex flex-col lg:flex-row items-center justify-between gap-2.5 text-label-md font-label text-on-surface-muted">
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+        <span id="autosave-status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-benar-container text-on-benar-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cloud_done</span>
+          <span id="autosave-text">Tersimpan otomatis di browser</span>
+        </span>
+        <button id="btn-backup-json" type="button" title="Unduh file cadangan (.json) untuk arsip atau pindah perangkat" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-surface-muted hover:bg-outline-variant text-on-surface border border-outline-variant font-label text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">download</span>
+          <span>Cadangkan (.json)</span>
+        </button>
+        <button id="btn-restore-json" type="button" title="Pulihkan data dari file cadangan (.json)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-surface-muted hover:bg-outline-variant text-on-surface border border-outline-variant font-label text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload</span>
+          <span>Pulihkan</span>
+        </button>
+        <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center lg:justify-end gap-x-2 gap-y-1">
+        <span>Dikembangkan oleh <strong class="text-on-surface font-title">Amin Nurhidayat</strong> — SDN 4 Suci</span>
+        <span class="text-outline hidden sm:inline">•</span>
+        <a href="https://www.guruai.my.id" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-secondary hover:underline transition-colors">www.guruai.my.id</a>
+        <span class="text-outline">•</span>
+        <a href="https://sdn4suci.netlify.app" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-secondary hover:underline transition-colors">sdn4suci.netlify.app</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 2. MODAL TEMPEL DAFTAR NAMA SISWA ==================== -->
+  <div id="modal-paste-overlay" class="hidden fixed inset-0 z-40 bg-on-surface/40 items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-paste-title" aria-describedby="modal-paste-desc" class="w-full max-w-lg rounded bg-surface text-on-surface border border-outline-variant shadow-lg overflow-hidden">
+      <header class="px-5 py-4 border-b border-outline-variant flex items-start justify-between gap-4">
+        <div>
+          <h2 id="modal-paste-title" class="font-headline text-headline-md text-on-surface">
+            Tempel Daftar Nama Siswa
+          </h2>
+          <p id="modal-paste-desc" class="font-body text-body-sm text-on-surface-muted mt-0.5">
+            Salin kolom nama dari Excel atau Google Sheets, lalu tempelkan di bawah ini (satu nama per baris).
+          </p>
+        </div>
+        <button id="btn-close-modal-x" type="button" aria-label="Tutup dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-muted transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="textarea-bulk-names" class="font-label text-label-md text-on-surface">
+            Daftar Nama Siswa
+          </label>
+          <span id="preview-count-badge" class="font-label text-label-md text-on-primary-container bg-primary-container px-2.5 py-0.5 rounded-sm tabular-nums">
+            0 siswa terdeteksi
+          </span>
+        </div>
+
+        <textarea id="textarea-bulk-names" rows="8" placeholder="Contoh:
+Ahmad Fauzi
+Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-surface font-body text-body-md p-3 focus:border-primary focus:ring-primary leading-relaxed"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-label text-label-md text-on-surface-muted">
+            Baris kosong dan spasi berlebih dibersihkan otomatis.
+          </p>
+          <div class="flex items-center gap-3 font-body text-body-sm text-on-surface">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="paste-mode" value="replace" checked class="text-primary focus:ring-primary border-outline" />
+              <span>Ganti</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="paste-mode" value="append" class="text-primary focus:ring-primary border-outline" />
+              <span>Tambahkan</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <footer class="px-5 py-3.5 bg-surface-muted border-t border-outline-variant flex items-center justify-end gap-2">
+        <button id="btn-cancel-modal" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+          <span class="font-label text-label-lg">Batal</span>
+        </button>
+
+        <button id="btn-apply-names" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shadow-sm">
+          <span class="font-label text-label-lg">Terapkan Daftar</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Success Toast -->
+  <div id="toast-clipboard" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-40 inline-flex items-center gap-3 px-4 py-3 rounded bg-surface text-on-surface border border-benar shadow-md">
+    <span class="material-symbols-outlined text-benar text-[20px]" aria-hidden="true">check_circle</span>
+    <span id="toast-text" class="font-body text-body-md text-on-surface">Tabel berhasil disalin ke clipboard</span>
+    <button id="btn-dismiss-toast" type="button" aria-label="Tutup notifikasi" class="inline-flex items-center justify-center w-6 h-6 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-muted transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'korektor_soal_stitch_v4';
+
+      // Statuses: 1 = Benar (#16A34A), 0 = Salah (#DC2626), -1 = Tidak Dijawab (#94A3B8)
+      const DEFAULT_STUDENTS = [
+        { name: "Ahmad Fauzi", pg: [1, 1, 0, 1, 1, 1, 0, 1, 1, -1], isian: [1, 0, 1, 1, -1], uraian: [7.5, 7.5] },
+        { name: "Nadia Putri Lestari", pg: [1, 1, 1, 1, 1, 0, 1, 1, 1, 1], isian: [1, 1, 1, 0, 1], uraian: [9, 9] },
+        { name: "Bima Pratama", pg: [1, 0, 1, 1, 0, 1, -1, 1, 1, 0], isian: [1, 1, 0, 1, -1], uraian: [7, 6] },
+        { name: "Siti Rahmawati", pg: [1, 1, 1, 0, 1, 1, 1, 1, 0, 1], isian: [1, 1, 1, 1, 1], uraian: [8.5, 8.5] },
+        { name: "Dimas Saputra", pg: [1, 1, 0, 1, 1, 1, 1, 0, 1, -1], isian: [1, 1, 1, 0, 1], uraian: [6, 6] }
+      ];
+
+      function createDefaultSemester() {
+        return {
+          uhColumns: [
+            { id: 'uh1', label: 'Bilangan Cacah' },
+            { id: 'uh2', label: 'Pecahan' },
+            { id: 'uh3', label: 'Bangun Datar' }
+          ],
+          useAstsRemedial: false,
+          weights: { uh: 50, asts: 25, asas: 25 },
+          katrol: {
+            enabled: false,
+            target: 'rapor', // 'rapor' | 'asts' | 'asas'
+            method: 'kktp',  // 'kktp' | 'interpolasi' | 'poin_tetap'
+            kktp: 75,
+            targetMin: 75,
+            targetMax: 95,
+            poinTetap: 5
+          },
+          students: [
+            { name: 'Ahmad Fauzi', uh: [72, 70, 74], asts: 68, astsRem: '', asas: 75 },
+            { name: 'Nadia Putri Lestari', uh: [90, 88, 92], asts: 86, astsRem: '', asas: 87 },
+            { name: 'Bima Pratama', uh: [65, 68, 70], asts: 62, astsRem: '', asas: 75 },
+            { name: 'Siti Rahmawati', uh: [88, 86, 90], asts: 85, astsRem: '', asas: 87.5 },
+            { name: 'Dimas Saputra', uh: [74, 72, 76], asts: 70, astsRem: '', asas: 75 }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students)) {
+              if (!parsed.semester) parsed.semester = createDefaultSemester();
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return {
+          settings: {
+            jmlPg: 10,
+            jmlIsian: 5,
+            jmlUraian: 2,
+            skalaMax: 100,
+            skorPg: 1,
+            skorIsian: 1,
+            skorUraian: 10,
+            katrolOn: false,
+            metode: 'kktp',
+            kktp: 75,
+            targetMin: 75,
+            targetMax: 95,
+            poinTetap: 5
+          },
+          students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+          semester: createDefaultSemester()
+        };
+      }
+
+      let appState = loadState();
+      let activeView = appState.lastView || 'korektor';
+      let activeAnalysisFilter = 'all';
+      let toastTimeout = null;
+      let hasSessionEdits = false;
+      const autosaveText = document.getElementById('autosave-text');
+
+      function saveState(markEdited) {
+        if (markEdited !== false) hasSessionEdits = true;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          if (autosaveText) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            autosaveText.textContent = `Tersimpan otomatis • ${hh}:${mm}:${ss}`;
+          }
+        } catch (e) {}
+      }
+
+      // Proteksi mencegah tab/halaman tertutup atau ter-refresh tanpa sengaja
+      window.addEventListener('beforeunload', (e) => {
+        if (!hasSessionEdits) return;
+        saveState(false);
+        e.preventDefault();
+        e.returnValue = '';
+      });
+
+      // Elements
+      const viewKorektor = document.getElementById('view-korektor');
+      const viewAnalisis = document.getElementById('view-analisis');
+      const viewSemester = document.getElementById('view-semester');
+      const navKorektor = document.getElementById('nav-korektor');
+      const navAnalisis = document.getElementById('nav-analisis');
+      const navSemester = document.getElementById('nav-semester');
+      const btnToggleSettings = document.getElementById('btn-toggle-settings');
+      const btnToggleSemSettings = document.getElementById('btn-toggle-sem-settings');
+      const btnBackKorektor = document.getElementById('btn-back-korektor');
+      const btnCopyTable = document.getElementById('btn-copy-table');
+      const btnCopyLabel = document.getElementById('btn-copy-label');
+
+      const panelPengaturan = document.getElementById('panel-pengaturan');
+      const btnCollapseSettings = document.getElementById('btn-collapse-settings');
+      const badgeKatrolAktif = document.getElementById('badge-katrol-aktif');
+      const badgeKatrolText = document.getElementById('badge-katrol-text');
+      const totalSkorMaksLabel = document.getElementById('total-skor-maks-label');
+
+      const inputJmlPg = document.getElementById('input-jml-pg');
+      const inputJmlIsian = document.getElementById('input-jml-isian');
+      const inputJmlUraian = document.getElementById('input-jml-uraian');
+      const inputSkalaMax = document.getElementById('input-skala-max');
+      const inputSkorPg = document.getElementById('input-skor-pg');
+      const inputSkorIsian = document.getElementById('input-skor-isian');
+      const inputSkorUraian = document.getElementById('input-skor-uraian');
+
+      const toggleKatrol = document.getElementById('toggle-katrol');
+      const selectMetodeKatrol = document.getElementById('select-metode-katrol');
+      const inputKktp = document.getElementById('input-kktp');
+      const inputTargetMin = document.getElementById('input-target-min');
+      const inputTargetMax = document.getElementById('input-target-max');
+      const inputPoinTetap = document.getElementById('input-poin-tetap');
+      const katrolExtraInterpolasi = document.getElementById('katrol-extra-interpolasi');
+      const katrolExtraPoin = document.getElementById('katrol-extra-poin');
+
+      const tbody = document.getElementById('grading-tbody');
+      const toast = document.getElementById('toast-clipboard');
+      const toastText = document.getElementById('toast-text');
+
+      function hydrateInputs() {
+        const s = appState.settings;
+        inputJmlPg.value = s.jmlPg;
+        inputJmlIsian.value = s.jmlIsian;
+        inputJmlUraian.value = s.jmlUraian;
+        inputSkalaMax.value = s.skalaMax;
+        inputSkorPg.value = s.skorPg;
+        inputSkorIsian.value = s.skorIsian;
+        inputSkorUraian.value = s.skorUraian;
+        toggleKatrol.checked = s.katrolOn;
+        selectMetodeKatrol.value = s.metode;
+        inputKktp.value = s.kktp;
+        inputTargetMin.value = s.targetMin;
+        inputTargetMax.value = s.targetMax;
+        inputPoinTetap.value = s.poinTetap;
+      }
+
+      function readSettingsFromInputs() {
+        const s = appState.settings;
+        s.jmlPg = Math.max(0, Math.min(50, parseInt(inputJmlPg.value || '0', 10) || 0));
+        s.jmlIsian = Math.max(0, Math.min(30, parseInt(inputJmlIsian.value || '0', 10) || 0));
+        s.jmlUraian = Math.max(0, Math.min(15, parseInt(inputJmlUraian.value || '0', 10) || 0));
+        s.skalaMax = Math.max(1, parseFloat(inputSkalaMax.value || '100') || 100);
+        s.skorPg = Math.max(0, parseFloat(inputSkorPg.value || '0') || 0);
+        s.skorIsian = Math.max(0, parseFloat(inputSkorIsian.value || '0') || 0);
+        s.skorUraian = Math.max(1, parseFloat(inputSkorUraian.value || '10') || 10);
+        s.katrolOn = toggleKatrol.checked;
+        s.metode = selectMetodeKatrol.value;
+        s.kktp = Math.max(0, parseFloat(inputKktp.value || '75') || 0);
+        s.targetMin = Math.max(0, parseFloat(inputTargetMin.value || '75') || 0);
+        s.targetMax = Math.max(s.targetMin, parseFloat(inputTargetMax.value || '95') || s.skalaMax);
+        s.poinTetap = Math.max(0, parseFloat(inputPoinTetap.value || '5') || 0);
+        return s;
+      }
+
+      function fmtNum(n) {
+        return Number.isInteger(n) ? String(n) : Number(n).toFixed(1).replace(/\.0$/, '');
+      }
+
+      // Scoring: Nilai Murni = (Skor Perolehan / Skor Maksimum) * Skala Maksimal
+      function computeAll() {
+        const s = appState.settings;
+        const maxPg = s.jmlPg * s.skorPg;
+        const maxIsian = s.jmlIsian * s.skorIsian;
+        const maxUraian = s.jmlUraian * s.skorUraian;
+        const skorMaksTotal = maxPg + maxIsian + maxUraian;
+
+        const computed = appState.students.map((st) => {
+          while (st.pg.length < s.jmlPg) st.pg.push(1);
+          while (st.isian.length < s.jmlIsian) st.isian.push(1);
+          while (st.uraian.length < s.jmlUraian) st.uraian.push(0);
+
+          let pgBenar = 0;
+          for (let i = 0; i < s.jmlPg; i++) if (st.pg[i] === 1) pgBenar++;
+          const skorPg = pgBenar * s.skorPg;
+
+          let isianBenar = 0;
+          for (let i = 0; i < s.jmlIsian; i++) if (st.isian[i] === 1) isianBenar++;
+          const skorIsian = isianBenar * s.skorIsian;
+
+          let skorUraian = 0;
+          for (let i = 0; i < s.jmlUraian; i++) {
+            const val = Math.min(s.skorUraian, Math.max(0, parseFloat(st.uraian[i] || 0) || 0));
+            st.uraian[i] = val;
+            skorUraian += val;
+          }
+
+          const totalPerolehan = skorPg + skorIsian + skorUraian;
+          const murni = skorMaksTotal > 0 ? Math.min(s.skalaMax, (totalPerolehan / skorMaksTotal) * s.skalaMax) : 0;
+
+          return { student: st, skorPg, skorIsian, skorUraian, totalPerolehan, murni, akhir: murni, boosted: false };
+        });
+
+        const rawValues = computed.map((c) => c.murni);
+        const minRaw = rawValues.length ? Math.min(...rawValues) : 0;
+        const maxRaw = rawValues.length ? Math.max(...rawValues) : 0;
+
+        if (s.katrolOn && computed.length > 0) {
+          computed.forEach((c) => {
+            if (s.metode === 'kktp') {
+              if (c.murni < s.kktp) {
+                c.akhir = Math.min(s.skalaMax, s.kktp);
+                c.boosted = c.akhir > c.murni + 0.001;
+              }
+            } else if (s.metode === 'poin_tetap') {
+              c.akhir = Math.min(s.skalaMax, c.murni + s.poinTetap);
+              c.boosted = c.akhir > c.murni + 0.001;
+            } else if (s.metode === 'interpolasi') {
+              const tMin = Math.min(s.skalaMax, s.targetMin);
+              const tMax = Math.min(s.skalaMax, Math.max(tMin, s.targetMax));
+              if (maxRaw === minRaw) {
+                c.akhir = c.murni >= s.skalaMax ? s.skalaMax : Math.max(c.murni, tMin);
+              } else {
+                c.akhir = tMin + ((c.murni - minRaw) / (maxRaw - minRaw)) * (tMax - tMin);
+              }
+              c.akhir = Math.min(s.skalaMax, Math.max(0, c.akhir));
+              c.boosted = c.akhir > c.murni + 0.001;
+            }
+          });
+        }
+
+        return { s, skorMaksTotal, computed };
+      }
+
+      function pillClasses(status) {
+        if (status === 1) return 'bg-benar text-on-benar border-benar';
+        if (status === 0) return 'bg-salah text-on-salah border-salah';
+        return 'bg-netral-pill text-on-netral-pill border-netral-pill';
+      }
+
+      function pillLabel(status) {
+        if (status === 1) return 'Benar';
+        if (status === 0) return 'Salah';
+        return 'Tidak Dijawab';
+      }
+
+      function cycleStatus(val) {
+        if (val === 1) return 0;
+        if (val === 0) return -1;
+        return 1;
+      }
+
+      function renderGradingTable() {
+        const { s, skorMaksTotal, computed } = computeAll();
+        totalSkorMaksLabel.textContent = fmtNum(skorMaksTotal);
+
+        katrolExtraInterpolasi.classList.toggle('hidden', !s.katrolOn || s.metode !== 'interpolasi');
+        katrolExtraPoin.classList.toggle('hidden', !s.katrolOn || s.metode !== 'poin_tetap');
+
+        if (s.katrolOn) {
+          badgeKatrolAktif.classList.remove('hidden');
+          const label =
+            s.metode === 'kktp'
+              ? 'Katrol Aktif (KKTP ' + s.kktp + ')'
+              : s.metode === 'interpolasi'
+              ? 'Katrol Interpolasi (' + s.targetMin + '–' + s.targetMax + ')'
+              : 'Katrol (+' + s.poinTetap + ' Poin)';
+          badgeKatrolText.textContent = label;
+        } else {
+          badgeKatrolAktif.classList.add('hidden');
+        }
+
+        tbody.innerHTML = '';
+
+        computed.forEach((row, idx) => {
+          const st = row.student;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-background transition-colors duration-state-change';
+
+          // No
+          const tdNo = document.createElement('td');
+          tdNo.className = 'px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-center tabular-nums';
+          tdNo.textContent = String(idx + 1);
+          tr.appendChild(tdNo);
+
+          // Nama Siswa (editable inline)
+          const tdName = document.createElement('td');
+          tdName.className = 'px-2 py-1.5 whitespace-nowrap';
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = st.name;
+          nameInput.className = 'w-full min-w-[155px] bg-transparent border border-transparent hover:border-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary rounded-sm px-1.5 py-1 text-body-md font-title text-on-surface';
+          nameInput.addEventListener('input', (e) => {
+            st.name = e.target.value;
+            saveState();
+          });
+          tdName.appendChild(nameInput);
+          tr.appendChild(tdName);
+
+          // PG Pills
+          const tdPg = document.createElement('td');
+          tdPg.className = 'px-3 py-2.5';
+          const pgWrap = document.createElement('div');
+          pgWrap.className = 'flex flex-wrap items-center gap-1';
+          for (let q = 0; q < s.jmlPg; q++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const status = st.pg[q];
+            btn.className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
+            btn.textContent = String(q + 1);
+            btn.title = 'PG ' + (q + 1) + ': ' + pillLabel(status);
+            btn.addEventListener('click', () => {
+              st.pg[q] = cycleStatus(st.pg[q]);
+              saveState();
+              renderGradingTable();
+            });
+            pgWrap.appendChild(btn);
+          }
+          tdPg.appendChild(pgWrap);
+          tr.appendChild(tdPg);
+
+          // Isian Singkat Pills
+          const tdIsian = document.createElement('td');
+          tdIsian.className = 'px-3 py-2.5';
+          const isianWrap = document.createElement('div');
+          isianWrap.className = 'flex flex-wrap items-center gap-1';
+          for (let q = 0; q < s.jmlIsian; q++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const status = st.isian[q];
+            btn.className = 'w-6 h-6 rounded-sm border text-label-md font-label tabular-nums flex items-center justify-center transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ' + pillClasses(status);
+            btn.textContent = String(q + 1);
+            btn.title = 'Isian ' + (q + 1) + ': ' + pillLabel(status);
+            btn.addEventListener('click', () => {
+              st.isian[q] = cycleStatus(st.isian[q]);
+              saveState();
+              renderGradingTable();
+            });
+            isianWrap.appendChild(btn);
+          }
+          tdIsian.appendChild(isianWrap);
+          tr.appendChild(tdIsian);
+
+          // Isian Uraian Inputs
+          const tdUraian = document.createElement('td');
+          tdUraian.className = 'px-3 py-2.5';
+          const uraianWrap = document.createElement('div');
+          uraianWrap.className = 'flex items-center gap-1.5';
+          for (let q = 0; q < s.jmlUraian; q++) {
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.min = '0';
+            inp.max = String(s.skorUraian);
+            inp.step = '0.5';
+            inp.value = String(st.uraian[q]);
+            inp.ariaLabel = 'Skor Uraian ' + (q + 1) + ' untuk ' + st.name;
+            inp.className = 'w-14 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
+            inp.addEventListener('input', (e) => {
+              st.uraian[q] = Math.min(s.skorUraian, Math.max(0, parseFloat(e.target.value || '0') || 0));
+              saveState();
+            });
+            inp.addEventListener('change', (e) => {
+              st.uraian[q] = Math.min(s.skorUraian, Math.max(0, parseFloat(e.target.value || '0') || 0));
+              saveState();
+              renderGradingTable();
+            });
+            uraianWrap.appendChild(inp);
+          }
+          tdUraian.appendChild(uraianWrap);
+          tr.appendChild(tdUraian);
+
+          // Skor PG, Skor Isian, Skor Uraian
+          [row.skorPg, row.skorIsian, row.skorUraian].forEach((val) => {
+            const td = document.createElement('td');
+            td.className = 'px-2.5 py-2.5 text-right tabular-nums text-body-sm font-body text-on-surface-muted';
+            td.textContent = fmtNum(val);
+            tr.appendChild(td);
+          });
+
+          // Nilai Murni
+          const tdMurni = document.createElement('td');
+          tdMurni.className = 'px-3 py-2.5 text-right tabular-nums text-body-sm font-title text-on-surface';
+          tdMurni.textContent = row.murni.toFixed(2);
+          tr.appendChild(tdMurni);
+
+          // Nilai Akhir (Katrol)
+          const tdAkhir = document.createElement('td');
+          tdAkhir.className = 'px-3 py-2.5 text-right tabular-nums';
+          if (row.boosted) {
+            tdAkhir.innerHTML =
+              '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-headline text-body-md">' +
+              '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_upward</span>' +
+              row.akhir.toFixed(2) +
+              '</span>';
+          } else {
+            tdAkhir.innerHTML = '<span class="font-headline text-body-md text-primary">' + row.akhir.toFixed(2) + '</span>';
+          }
+          tr.appendChild(tdAkhir);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ================= 3. ANALISIS BUTIR SOAL =================
+      function buildAnalysisItems() {
+        const s = appState.settings;
+        const n = appState.students.length;
+        const items = [];
+
+        for (let i = 0; i < s.jmlPg; i++) {
+          let benar = 0, salah = 0, kosong = 0;
+          appState.students.forEach((st) => {
+            if (st.pg[i] === 1) benar++;
+            else if (st.pg[i] === 0) salah++;
+            else kosong++;
+          });
+          items.push({
+            label: 'PG ' + (i + 1),
+            kategori: 'PG',
+            kategoriLabel: 'Pilihan Ganda',
+            benarText: benar + ' / ' + n,
+            salahText: String(salah),
+            kosongText: String(kosong),
+            pct: n > 0 ? Math.round((benar / n) * 100) : 0
+          });
+        }
+
+        for (let i = 0; i < s.jmlIsian; i++) {
+          let benar = 0, salah = 0, kosong = 0;
+          appState.students.forEach((st) => {
+            if (st.isian[i] === 1) benar++;
+            else if (st.isian[i] === 0) salah++;
+            else kosong++;
+          });
+          items.push({
+            label: 'Isian ' + (i + 1),
+            kategori: 'Isian',
+            kategoriLabel: 'Isian Singkat',
+            benarText: benar + ' / ' + n,
+            salahText: String(salah),
+            kosongText: String(kosong),
+            pct: n > 0 ? Math.round((benar / n) * 100) : 0
+          });
+        }
+
+        for (let i = 0; i < s.jmlUraian; i++) {
+          let sum = 0;
+          appState.students.forEach((st) => { sum += (parseFloat(st.uraian[i]) || 0); });
+          const avg = n > 0 ? sum / n : 0;
+          items.push({
+            label: 'Uraian ' + (i + 1),
+            kategori: 'Uraian',
+            kategoriLabel: 'Uraian',
+            benarText: avg.toFixed(1) + ' / ' + fmtNum(s.skorUraian),
+            salahText: '—',
+            kosongText: '—',
+            pct: s.skorUraian > 0 && n > 0 ? Math.round((avg / s.skorUraian) * 100) : 0
+          });
+        }
+
+        return items;
+      }
+
+      function renderAnalisis() {
+        const { s, computed } = computeAll();
+        const items = buildAnalysisItems();
+        const n = computed.length;
+
+        const metodeText = !s.katrolOn
+          ? 'Katrol Nonaktif'
+          : s.metode === 'kktp'
+          ? 'Metode Katrol Batas KKTP'
+          : s.metode === 'interpolasi'
+          ? 'Metode Interpolasi Linear'
+          : 'Metode Penambahan Poin Tetap';
+
+        document.getElementById('analisis-subtitle').textContent =
+          `Ringkasan capaian kelas dan tingkat ketuntasan per butir soal dari ${n} siswa (KKTP ${s.kktp}, ${metodeText}).`;
+
+        const sukarCount = items.filter((it) => it.pct < 60).length;
+        const warnBadge = document.getElementById('analisis-warning-badge');
+        if (sukarCount > 0 && n > 0) {
+          warnBadge.classList.remove('hidden');
+          document.getElementById('analisis-warning-text').textContent =
+            `${sukarCount} butir soal perlu pembahasan ulang (< 60% benar)`;
+        } else {
+          warnBadge.classList.add('hidden');
+        }
+
+        const avgMurni = n ? computed.reduce((sum, c) => sum + c.murni, 0) / n : 0;
+        const avgAkhir = n ? computed.reduce((sum, c) => sum + c.akhir, 0) / n : 0;
+        const delta = avgAkhir - avgMurni;
+
+        document.getElementById('kpi-avg-akhir').textContent = avgAkhir.toFixed(2);
+        document.getElementById('kpi-avg-murni').textContent = `(Murni ${avgMurni.toFixed(2)})`;
+        document.getElementById('kpi-avg-delta').textContent = s.katrolOn
+          ? `${delta >= 0 ? '+' : ''}${delta.toFixed(2)} poin setelah katrol`
+          : 'Katrol nonaktif';
+
+        const tuntasAkhir = computed.filter((c) => c.akhir >= s.kktp).length;
+        const tuntasMurni = computed.filter((c) => c.murni >= s.kktp).length;
+        document.getElementById('kpi-kktp-title').textContent = `Ketuntasan KKTP (${s.kktp})`;
+        document.getElementById('kpi-tuntas-akhir').textContent = `${tuntasAkhir} / ${n} Siswa`;
+        document.getElementById('kpi-tuntas-pct').textContent = `(${n ? Math.round((tuntasAkhir / n) * 100) : 0}%)`;
+        document.getElementById('kpi-tuntas-murni').textContent = `Murni tuntas: ${tuntasMurni} / ${n} (${n ? Math.round((tuntasMurni / n) * 100) : 0}%)`;
+
+        if (n > 0) {
+          const top = computed.reduce((a, b) => (b.akhir > a.akhir ? b : a), computed[0]);
+          const low = computed.reduce((a, b) => (b.murni < a.murni ? b : a), computed[0]);
+          document.getElementById('kpi-max-val').textContent = top.akhir.toFixed(2);
+          document.getElementById('kpi-max-name').textContent = top.student.name;
+          document.getElementById('kpi-min-val').textContent = low.murni.toFixed(2);
+          document.getElementById('kpi-min-katrol').textContent = low.boosted ? `→ ${low.akhir.toFixed(2)}` : '';
+          document.getElementById('kpi-min-name').textContent = low.student.name + (low.boosted ? ' (dikatrol)' : '');
+        } else {
+          document.getElementById('kpi-max-val').textContent = '0.00';
+          document.getElementById('kpi-max-name').textContent = '—';
+          document.getElementById('kpi-min-val').textContent = '0.00';
+          document.getElementById('kpi-min-katrol').textContent = '';
+          document.getElementById('kpi-min-name').textContent = '—';
+        }
+
+        // Filter Tabs
+        const tabsWrap = document.getElementById('analysis-filter-tabs');
+        const defs = [
+          { key: 'all', label: `Semua Soal (${items.length})` },
+          { key: 'PG', label: `Pilihan Ganda (${s.jmlPg})` },
+          { key: 'Isian', label: `Isian Singkat (${s.jmlIsian})` },
+          { key: 'Uraian', label: `Uraian (${s.jmlUraian})` }
+        ];
+        tabsWrap.innerHTML = defs.map((d) => {
+          const active = activeAnalysisFilter === d.key;
+          const cls = active
+            ? 'bg-primary-container text-on-primary-container'
+            : 'bg-surface-muted text-on-surface-muted hover:text-on-surface';
+          return `<button type="button" data-filter="${d.key}" class="filter-tab px-3 py-1.5 rounded font-label text-label-md transition-colors duration-state-change ${cls}">${d.label}</button>`;
+        }).join('');
+
+        // Table Rows
+        const aTbody = document.getElementById('analysis-tbody');
+        const filtered = activeAnalysisFilter === 'all' ? items : items.filter((it) => it.kategori === activeAnalysisFilter);
+        aTbody.innerHTML = '';
+
+        filtered.forEach((it) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-background transition-colors duration-state-change';
+
+          let barColor = 'bg-primary';
+          let levelLabel = 'Sedang';
+          let levelBadge = 'bg-primary-container text-on-primary-container';
+          let actionLabel = 'Pertahankan';
+          let actionClass = 'text-on-surface-muted';
+
+          if (it.pct >= 80) {
+            barColor = 'bg-benar';
+            levelLabel = 'Mudah';
+            levelBadge = 'bg-benar-container text-on-benar-container';
+          } else if (it.pct < 60) {
+            barColor = 'bg-salah';
+            levelLabel = 'Sukar';
+            levelBadge = 'bg-salah-container text-on-salah-container';
+            actionLabel = 'Perlu Pembahasan Ulang';
+            actionClass = 'text-on-accent-container bg-accent-container px-2 py-0.5 rounded-sm font-label text-label-md inline-block';
+          }
+
+          tr.innerHTML =
+            '<td class="px-3 py-2.5 text-body-md font-title text-on-surface tabular-nums whitespace-nowrap">' + it.label + '</td>' +
+            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface-muted whitespace-nowrap">' + it.kategoriLabel + '</td>' +
+            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface text-right tabular-nums whitespace-nowrap">' + it.benarText + '</td>' +
+            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-right tabular-nums">' + it.salahText + '</td>' +
+            '<td class="px-3 py-2.5 text-body-sm font-body text-on-surface-muted text-right tabular-nums">' + it.kosongText + '</td>' +
+            '<td class="px-3 py-2.5">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="flex-1 h-2 rounded-full bg-surface-muted overflow-hidden">' +
+                  '<div class="h-full rounded-full ' + barColor + '" style="width: ' + it.pct + '%;"></div>' +
+                '</div>' +
+                '<span class="font-label text-label-md text-on-surface tabular-nums w-10 text-right">' + it.pct + '%</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="px-3 py-2.5 whitespace-nowrap">' +
+              '<span class="px-2 py-0.5 rounded-sm font-label text-label-md ' + levelBadge + '">' + levelLabel + '</span>' +
+            '</td>' +
+            '<td class="px-3 py-2.5 text-body-sm font-body whitespace-nowrap">' +
+              '<span class="' + actionClass + '">' + actionLabel + '</span>' +
+            '</td>';
+
+          aTbody.appendChild(tr);
+        });
+      }
+
+      // ================= 2. PENGOLAH NILAI SEMESTER =================
+      const panelSemPengaturan = document.getElementById('panel-sem-pengaturan');
+      const semBobotUh = document.getElementById('sem-bobot-uh');
+      const semBobotAsts = document.getElementById('sem-bobot-asts');
+      const semBobotAsas = document.getElementById('sem-bobot-asas');
+      const semTotalBobotBox = document.getElementById('sem-total-bobot-box');
+      const semTotalBobotVal = document.getElementById('sem-total-bobot-val');
+      const semBobotWarn = document.getElementById('sem-bobot-warn');
+      const semToggleAstsRem = document.getElementById('sem-toggle-asts-rem');
+
+      const semToggleKatrol = document.getElementById('sem-toggle-katrol');
+      const semKatrolTarget = document.getElementById('sem-katrol-target');
+      const semMetodeKatrol = document.getElementById('sem-metode-katrol');
+      const semKktp = document.getElementById('sem-kktp');
+      const semTargetMin = document.getElementById('sem-target-min');
+      const semTargetMax = document.getElementById('sem-target-max');
+      const semPoinTetap = document.getElementById('sem-poin-tetap');
+      const semExtraInterpolasi = document.getElementById('sem-katrol-extra-interpolasi');
+      const semExtraPoin = document.getElementById('sem-katrol-extra-poin');
+      const semBadgeKatrol = document.getElementById('sem-badge-katrol');
+      const semBadgeKatrolText = document.getElementById('sem-badge-katrol-text');
+      const semImportP1Target = document.getElementById('sem-import-p1-target');
+      const semThead = document.getElementById('semester-thead');
+      const semTbody = document.getElementById('semester-tbody');
+
+      function hydrateSemesterInputs() {
+        const sem = appState.semester;
+        semBobotUh.value = sem.weights.uh;
+        semBobotAsts.value = sem.weights.asts;
+        semBobotAsas.value = sem.weights.asas;
+        semToggleAstsRem.checked = !!sem.useAstsRemedial;
+        semToggleKatrol.checked = !!sem.katrol.enabled;
+        semKatrolTarget.value = sem.katrol.target || 'rapor';
+        semMetodeKatrol.value = sem.katrol.method || 'kktp';
+        semKktp.value = sem.katrol.kktp;
+        semTargetMin.value = sem.katrol.targetMin;
+        semTargetMax.value = sem.katrol.targetMax;
+        semPoinTetap.value = sem.katrol.poinTetap;
+      }
+
+      function readSemesterInputs() {
+        const sem = appState.semester;
+        sem.weights.uh = Math.max(0, Math.min(100, parseFloat(semBobotUh.value || '0') || 0));
+        sem.weights.asts = Math.max(0, Math.min(100, parseFloat(semBobotAsts.value || '0') || 0));
+        sem.weights.asas = Math.max(0, Math.min(100, parseFloat(semBobotAsas.value || '0') || 0));
+        sem.useAstsRemedial = semToggleAstsRem.checked;
+        sem.katrol.enabled = semToggleKatrol.checked;
+        sem.katrol.target = semKatrolTarget.value;
+        sem.katrol.method = semMetodeKatrol.value;
+        sem.katrol.kktp = Math.max(0, Math.min(100, parseFloat(semKktp.value || '75') || 0));
+        sem.katrol.targetMin = Math.max(0, Math.min(100, parseFloat(semTargetMin.value || '75') || 0));
+        sem.katrol.targetMax = Math.max(sem.katrol.targetMin, Math.min(100, parseFloat(semTargetMax.value || '95') || 100));
+        sem.katrol.poinTetap = Math.max(0, Math.min(100, parseFloat(semPoinTetap.value || '5') || 0));
+      }
+
+      function parseScoreCell(val) {
+        if (val === '' || val === null || val === undefined) return null;
+        const cleaned = String(val).trim().replace(',', '.');
+        if (cleaned === '') return null;
+        const num = parseFloat(cleaned);
+        if (isNaN(num)) return null;
+        return Math.max(0, Math.min(100, num));
+      }
+
+      function applyKatrolSeries(values, katrol) {
+        if (!katrol.enabled || values.length === 0) return values.slice();
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+
+        return values.map((v) => {
+          let out = v;
+          if (katrol.method === 'kktp') {
+            out = v < katrol.kktp ? katrol.kktp : v;
+          } else if (katrol.method === 'poin_tetap') {
+            out = Math.min(100, v + katrol.poinTetap);
+          } else if (katrol.method === 'interpolasi') {
+            const tMin = Math.min(100, katrol.targetMin);
+            const tMax = Math.min(100, Math.max(tMin, katrol.targetMax));
+            if (maxVal === minVal) {
+              out = v >= 100 ? 100 : Math.max(v, tMin);
+            } else {
+              out = tMin + ((v - minVal) / (maxVal - minVal)) * (tMax - tMin);
+            }
+          }
+          return Math.max(0, Math.min(100, out));
+        });
+      }
+
+      function computeSemesterAll() {
+        const sem = appState.semester;
+        const uhCount = sem.uhColumns.length;
+        const wUh = sem.weights.uh;
+        const wAsts = sem.weights.asts;
+        const wAsas = sem.weights.asas;
+        const totalW = wUh + wAsts + wAsas;
+
+        const baseRows = sem.students.map((st) => {
+          if (!Array.isArray(st.uh)) st.uh = [];
+          while (st.uh.length < uhCount) st.uh.push('');
+          if (st.uh.length > uhCount) st.uh.length = uhCount;
+
+          const filledUh = st.uh.map(parseScoreCell).filter((v) => v !== null);
+          const avgUh = filledUh.length > 0 ? filledUh.reduce((a, b) => a + b, 0) / filledUh.length : 0;
+
+          const astsRaw = parseScoreCell(st.asts) || 0;
+          const astsRemVal = sem.useAstsRemedial ? parseScoreCell(st.astsRem) : null;
+          const astsEff = astsRemVal !== null ? Math.max(astsRaw, astsRemVal) : astsRaw;
+          const asasRaw = parseScoreCell(st.asas) || 0;
+
+          const raporMurni = totalW > 0
+            ? (avgUh * wUh + astsEff * wAsts + asasRaw * wAsas) / totalW
+            : 0;
+
+          return {
+            student: st,
+            avgUh,
+            astsEff,
+            asasRaw,
+            raporMurni,
+            raporAkhir: raporMurni,
+            delta: 0
+          };
+        });
+
+        if (sem.katrol.enabled && baseRows.length > 0) {
+          if (sem.katrol.target === 'asts') {
+            const adjAsts = applyKatrolSeries(baseRows.map((r) => r.astsEff), sem.katrol);
+            baseRows.forEach((r, i) => {
+              r.raporAkhir = totalW > 0 ? (r.avgUh * wUh + adjAsts[i] * wAsts + r.asasRaw * wAsas) / totalW : 0;
+              r.delta = r.raporAkhir - r.raporMurni;
+            });
+          } else if (sem.katrol.target === 'asas') {
+            const adjAsas = applyKatrolSeries(baseRows.map((r) => r.asasRaw), sem.katrol);
+            baseRows.forEach((r, i) => {
+              r.raporAkhir = totalW > 0 ? (r.avgUh * wUh + r.astsEff * wAsts + adjAsas[i] * wAsas) / totalW : 0;
+              r.delta = r.raporAkhir - r.raporMurni;
+            });
+          } else {
+            const adjRapor = applyKatrolSeries(baseRows.map((r) => r.raporMurni), sem.katrol);
+            baseRows.forEach((r, i) => {
+              r.raporAkhir = adjRapor[i];
+              r.delta = r.raporAkhir - r.raporMurni;
+            });
+          }
+        }
+
+        return { sem, totalW, rows: baseRows };
+      }
+
+      function refreshSemImportTargetOptions() {
+        const sem = appState.semester;
+        const prev = semImportP1Target.value;
+        let opts = '<option value="asas">Ke ASAS</option><option value="asts">Ke ASTS</option>';
+        sem.uhColumns.forEach((col, i) => {
+          opts += `<option value="uh_${i}">Ke UH ${i + 1}</option>`;
+        });
+        semImportP1Target.innerHTML = opts;
+        if (Array.from(semImportP1Target.options).some((o) => o.value === prev)) {
+          semImportP1Target.value = prev;
+        }
+      }
+
+      function getEditableSemColKeys() {
+        const sem = appState.semester;
+        const keys = sem.uhColumns.map((_, i) => ({ type: 'uh', index: i }));
+        keys.push({ type: 'asts' });
+        if (sem.useAstsRemedial) keys.push({ type: 'astsRem' });
+        keys.push({ type: 'asas' });
+        return keys;
+      }
+
+      function renderSemesterView() {
+        const { sem, totalW, rows } = computeSemesterAll();
+        refreshSemImportTargetOptions();
+
+        // Weight validation badge
+        semTotalBobotVal.textContent = totalW + '%';
+        if (totalW === 100) {
+          semTotalBobotBox.className = 'px-3 py-1.5 rounded bg-benar-container border border-benar flex items-center justify-between';
+          semTotalBobotBox.querySelector('span:first-child').className = 'font-label text-label-md text-on-benar-container';
+          semTotalBobotVal.className = 'font-title text-title-md text-on-benar-container tabular-nums';
+          semBobotWarn.classList.add('hidden');
+        } else {
+          semTotalBobotBox.className = 'px-3 py-1.5 rounded bg-accent-container border border-accent flex items-center justify-between';
+          semTotalBobotBox.querySelector('span:first-child').className = 'font-label text-label-md text-on-accent-container';
+          semTotalBobotVal.className = 'font-title text-title-md text-on-accent-container tabular-nums';
+          semBobotWarn.classList.remove('hidden');
+          semBobotWarn.textContent = totalW < 100 ? `Kurang ${100 - totalW}% (harus 100%)` : `Lebih ${totalW - 100}% (harus 100%)`;
+        }
+
+        // Katrol UI visibility
+        semExtraInterpolasi.classList.toggle('hidden', !sem.katrol.enabled || sem.katrol.method !== 'interpolasi');
+        semExtraPoin.classList.toggle('hidden', !sem.katrol.enabled || sem.katrol.method !== 'poin_tetap');
+        if (sem.katrol.enabled) {
+          semBadgeKatrol.classList.remove('hidden');
+          const mLabel = sem.katrol.method === 'kktp'
+            ? `Katrol KKTP ${sem.katrol.kktp}`
+            : sem.katrol.method === 'interpolasi'
+            ? `Interpolasi ${sem.katrol.targetMin}–${sem.katrol.targetMax}`
+            : `Katrol +${sem.katrol.poinTetap} Poin`;
+          const tLabel = sem.katrol.target === 'rapor' ? '' : ` (${sem.katrol.target.toUpperCase()})`;
+          semBadgeKatrolText.textContent = mLabel + tLabel;
+        } else {
+          semBadgeKatrol.classList.add('hidden');
+        }
+
+        // Semester KPIs
+        const n = rows.length;
+        const kktp = sem.katrol.kktp;
+        const avgMurni = n ? rows.reduce((a, r) => a + r.raporMurni, 0) / n : 0;
+        const avgAkhir = n ? rows.reduce((a, r) => a + r.raporAkhir, 0) / n : 0;
+        const tuntas = rows.filter((r) => r.raporAkhir >= kktp).length;
+
+        document.getElementById('sem-kpi-avg-akhir').textContent = avgAkhir.toFixed(2);
+        document.getElementById('sem-kpi-avg-murni').textContent = `(Murni ${avgMurni.toFixed(2)})`;
+        document.getElementById('sem-kpi-kktp-label').textContent = `Tuntas KKTP (${kktp})`;
+        document.getElementById('sem-kpi-tuntas').textContent = `${tuntas} / ${n}`;
+        document.getElementById('sem-kpi-tuntas-pct').textContent = `(${n ? Math.round((tuntas / n) * 100) : 0}%)`;
+
+        if (n > 0) {
+          const top = rows.reduce((a, b) => (b.raporAkhir > a.raporAkhir ? b : a), rows[0]);
+          const low = rows.reduce((a, b) => (b.raporMurni < a.raporMurni ? b : a), rows[0]);
+          document.getElementById('sem-kpi-max').textContent = top.raporAkhir.toFixed(2);
+          document.getElementById('sem-kpi-max-name').textContent = top.student.name;
+          document.getElementById('sem-kpi-min').textContent = low.raporMurni.toFixed(2);
+          document.getElementById('sem-kpi-min-name').textContent = low.student.name;
+        } else {
+          document.getElementById('sem-kpi-max').textContent = '0.00';
+          document.getElementById('sem-kpi-max-name').textContent = '—';
+          document.getElementById('sem-kpi-min').textContent = '0.00';
+          document.getElementById('sem-kpi-min-name').textContent = '—';
+        }
+
+        // Table Header
+        let headHtml = '<tr>';
+        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted w-10 text-center">No</th>';
+        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted min-w-[175px]">Nama Siswa</th>';
+
+        sem.uhColumns.forEach((col, i) => {
+          const safeLabel = (col.label || '').replace(/"/g, '&quot;');
+          headHtml += `<th scope="col" class="px-2 py-2 text-label-md font-label text-on-surface-muted min-w-[104px] text-center border-l border-outline-variant">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="font-title text-label-md text-on-surface">UH ${i + 1}</span>
+              ${sem.uhColumns.length > 1
+                ? `<button type="button" data-del-uh="${i}" title="Hapus kolom UH ${i + 1}" class="inline-flex items-center justify-center w-5 h-5 rounded-sm text-on-surface-muted hover:text-salah hover:bg-salah-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-[14px] pointer-events-none">close</span></button>`
+                : ''}
+            </div>
+            <input type="text" value="${safeLabel}" data-uh-label="${i}" placeholder="Materi / TP..." class="w-full px-1.5 py-0.5 text-[11px] font-body text-on-surface bg-surface border border-outline-variant rounded-sm focus:border-primary focus:ring-1 focus:ring-primary text-center" />
+          </th>`;
+        });
+
+        headHtml += `<th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-primary text-right whitespace-nowrap border-l border-outline-variant bg-primary-container/30">Rata-rata UH<div class="text-[10px] font-body text-on-surface-muted">${sem.weights.uh}%</div></th>`;
+        headHtml += `<th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-on-surface-muted text-center whitespace-nowrap border-l border-outline-variant min-w-[82px]">ASTS<div class="text-[10px] font-body">${sem.weights.asts}%</div></th>`;
+        if (sem.useAstsRemedial) {
+          headHtml += '<th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-on-surface-muted text-center whitespace-nowrap border-l border-outline-variant min-w-[90px]">ASTS Perb.<div class="text-[10px] font-body">Susulan</div></th>';
+        }
+        headHtml += `<th scope="col" class="px-2.5 py-2.5 text-label-md font-label text-on-surface-muted text-center whitespace-nowrap border-l border-outline-variant min-w-[82px]">ASAS<div class="text-[10px] font-body">${sem.weights.asas}%</div></th>`;
+        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface-muted text-right whitespace-nowrap border-l border-outline-variant">Nilai Murni</th>';
+        headHtml += '<th scope="col" class="px-3 py-2.5 text-label-md font-label text-on-surface text-right whitespace-nowrap border-l border-outline-variant">Nilai Akhir (Katrol)</th>';
+        headHtml += '<th scope="col" class="px-2 py-2.5 text-label-md font-label text-on-surface-muted text-center w-10"></th>';
+        headHtml += '</tr>';
+        semThead.innerHTML = headHtml;
+
+        // Table Body
+        semTbody.innerHTML = '';
+        rows.forEach((r, rowIdx) => {
+          const st = r.student;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-background transition-colors duration-state-change';
+
+          let colCounter = 0;
+
+          // No
+          const tdNo = document.createElement('td');
+          tdNo.className = 'px-3 py-2 text-body-sm text-on-surface-muted text-center tabular-nums';
+          tdNo.textContent = String(rowIdx + 1);
+          tr.appendChild(tdNo);
+
+          // Nama
+          const tdName = document.createElement('td');
+          tdName.className = 'px-2 py-1.5 whitespace-nowrap';
+          const nameInp = document.createElement('input');
+          nameInp.type = 'text';
+          nameInp.value = st.name;
+          nameInp.className = 'w-full min-w-[160px] bg-transparent border border-transparent hover:border-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary rounded-sm px-1.5 py-1 text-body-md font-title text-on-surface';
+          nameInp.addEventListener('input', (e) => {
+            st.name = e.target.value;
+            saveState();
+          });
+          tdName.appendChild(nameInp);
+          tr.appendChild(tdName);
+
+          // Helper for editable numeric cell
+          function makeScoreCell(value, fieldType, uhIndex, extraCls) {
+            const cIdx = colCounter++;
+            const td = document.createElement('td');
+            td.className = 'px-2 py-1.5 text-center border-l border-outline-variant ' + (extraCls || '');
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.min = '0';
+            inp.max = '100';
+            inp.step = '0.5';
+            inp.value = value === '' || value === null || value === undefined ? '' : String(value);
+            inp.placeholder = '—';
+            inp.dataset.semRow = String(rowIdx);
+            inp.dataset.semCol = String(cIdx);
+            inp.className = 'sem-score-input w-16 rounded-sm border-outline bg-surface text-on-surface text-body-sm font-body tabular-nums px-1.5 py-1 text-center focus:border-primary focus:ring-primary';
+
+            inp.addEventListener('input', (e) => {
+              const parsed = parseScoreCell(e.target.value);
+              const storeVal = parsed === null ? '' : parsed;
+              if (fieldType === 'uh') st.uh[uhIndex] = storeVal;
+              else if (fieldType === 'asts') st.asts = storeVal;
+              else if (fieldType === 'astsRem') st.astsRem = storeVal;
+              else if (fieldType === 'asas') st.asas = storeVal;
+              saveState();
+            });
+
+            inp.addEventListener('change', (e) => {
+              const parsed = parseScoreCell(e.target.value);
+              const storeVal = parsed === null ? '' : parsed;
+              if (fieldType === 'uh') st.uh[uhIndex] = storeVal;
+              else if (fieldType === 'asts') st.asts = storeVal;
+              else if (fieldType === 'astsRem') st.astsRem = storeVal;
+              else if (fieldType === 'asas') st.asas = storeVal;
+              saveState();
+              renderSemesterView();
+            });
+
+            inp.addEventListener('focus', () => inp.select());
+
+            // Excel-like Enter moves down to next row same column
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const next = semTbody.querySelector(`input[data-sem-row="${rowIdx + 1}"][data-sem-col="${cIdx}"]`);
+                if (next) next.focus();
+              }
+            });
+
+            // 2D Multi-Row & Multi-Column Paste from Excel / Google Sheets
+            inp.addEventListener('paste', (e) => {
+              const text = (e.clipboardData || window.clipboardData).getData('text');
+              if (!text) return;
+              const rawLines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+              while (rawLines.length > 0 && rawLines[rawLines.length - 1] === '') rawLines.pop();
+              if (rawLines.length <= 1 && !rawLines[0].includes('\t')) return; // Let single cell paste naturally
+
+              e.preventDefault();
+              const colKeys = getEditableSemColKeys();
+              let updatedCells = 0;
+
+              rawLines.forEach((line, rOffset) => {
+                const targetRowIdx = rowIdx + rOffset;
+                if (targetRowIdx >= sem.students.length) return;
+                const targetSt = sem.students[targetRowIdx];
+                const cells = line.split('\t');
+
+                cells.forEach((cellText, cOffset) => {
+                  const targetColIdx = cIdx + cOffset;
+                  if (targetColIdx >= colKeys.length) return;
+                  const descriptor = colKeys[targetColIdx];
+                  const parsed = parseScoreCell(cellText);
+                  const val = parsed === null ? '' : parsed;
+
+                  if (descriptor.type === 'uh') targetSt.uh[descriptor.index] = val;
+                  else if (descriptor.type === 'asts') targetSt.asts = val;
+                  else if (descriptor.type === 'astsRem') targetSt.astsRem = val;
+                  else if (descriptor.type === 'asas') targetSt.asas = val;
+                  updatedCells++;
+                });
+              });
+
+              saveState();
+              renderSemesterView();
+              showToast(`Berhasil menempel ${updatedCells} sel nilai (${rawLines.length} baris) dari clipboard`);
+            });
+
+            td.appendChild(inp);
+            return td;
+          }
+
+          // UH cells
+          sem.uhColumns.forEach((_, uIdx) => {
+            tr.appendChild(makeScoreCell(st.uh[uIdx], 'uh', uIdx));
+          });
+
+          // Rata-rata UH
+          const tdAvgUh = document.createElement('td');
+          tdAvgUh.className = 'px-2.5 py-2 text-right tabular-nums text-body-sm font-title text-primary border-l border-outline-variant bg-primary-container/15';
+          tdAvgUh.textContent = r.avgUh.toFixed(2);
+          tr.appendChild(tdAvgUh);
+
+          // ASTS & optional ASTS Perbaikan
+          tr.appendChild(makeScoreCell(st.asts, 'asts'));
+          if (sem.useAstsRemedial) {
+            tr.appendChild(makeScoreCell(st.astsRem, 'astsRem'));
+          }
+
+          // ASAS
+          tr.appendChild(makeScoreCell(st.asas, 'asas'));
+
+          // Nilai Murni
+          const tdMurni = document.createElement('td');
+          tdMurni.className = 'px-3 py-2 text-right tabular-nums text-body-sm font-title border-l border-outline-variant ' + (r.raporMurni < kktp ? 'text-salah' : 'text-on-surface');
+          tdMurni.textContent = r.raporMurni.toFixed(2);
+          tr.appendChild(tdMurni);
+
+          // Nilai Akhir (Katrol) + selisih kenaikan
+          const tdAkhir = document.createElement('td');
+          tdAkhir.className = 'px-3 py-2 text-right tabular-nums border-l border-outline-variant whitespace-nowrap';
+          if (sem.katrol.enabled && r.delta > 0.005) {
+            tdAkhir.innerHTML =
+              '<div class="inline-flex items-center justify-end gap-1.5">' +
+              '<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container font-headline text-body-md">' +
+              '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_upward</span>' +
+              r.raporAkhir.toFixed(2) +
+              '</span>' +
+              '<span class="font-label text-label-sm text-benar">+' + r.delta.toFixed(2) + '</span>' +
+              '</div>';
+          } else {
+            const cls = r.raporAkhir >= kktp ? 'text-primary' : 'text-salah';
+            tdAkhir.innerHTML = '<span class="font-headline text-body-md ' + cls + '">' + r.raporAkhir.toFixed(2) + '</span>';
+          }
+          tr.appendChild(tdAkhir);
+
+          // Delete student row
+          const tdDel = document.createElement('td');
+          tdDel.className = 'px-2 py-1.5 text-center';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Hapus baris siswa';
+          delBtn.className = 'p-1 rounded text-on-surface-muted hover:text-salah hover:bg-salah-container transition-colors';
+          delBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>';
+          delBtn.addEventListener('click', () => {
+            const removedName = st.name;
+            sem.students.splice(rowIdx, 1);
+            saveState();
+            renderSemesterView();
+            showToast(`Siswa "${removedName}" dihapus dari rekap semester`);
+          });
+          tdDel.appendChild(delBtn);
+          tr.appendChild(tdDel);
+
+          semTbody.appendChild(tr);
+        });
+      }
+
+      // Semester Header Delegation (UH label edit & delete UH column)
+      semThead.addEventListener('input', (e) => {
+        if (e.target.hasAttribute('data-uh-label')) {
+          const idx = parseInt(e.target.getAttribute('data-uh-label'), 10);
+          if (appState.semester.uhColumns[idx]) {
+            appState.semester.uhColumns[idx].label = e.target.value;
+            saveState();
+          }
+        }
+      });
+
+      semThead.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-uh]');
+        if (!delBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = parseInt(delBtn.getAttribute('data-del-uh'), 10);
+        const sem = appState.semester;
+        if (isNaN(idx) || sem.uhColumns.length <= 1) return;
+        sem.uhColumns.splice(idx, 1);
+        sem.students.forEach((st) => {
+          if (Array.isArray(st.uh)) st.uh.splice(idx, 1);
+        });
+        saveState();
+        renderSemesterView();
+        showToast(`Kolom UH ${idx + 1} berhasil dihapus`);
+      });
+
+      // Semester Settings Events
+      function toggleSemSettingsPanel() {
+        const isHidden = panelSemPengaturan.classList.toggle('hidden');
+        btnToggleSemSettings.setAttribute('aria-expanded', String(!isHidden));
+      }
+      btnToggleSemSettings.addEventListener('click', toggleSemSettingsPanel);
+      document.getElementById('btn-collapse-sem-settings').addEventListener('click', toggleSemSettingsPanel);
+
+      [
+        semBobotUh, semBobotAsts, semBobotAsas, semToggleAstsRem,
+        semToggleKatrol, semKatrolTarget, semMetodeKatrol,
+        semKktp, semTargetMin, semTargetMax, semPoinTetap
+      ].forEach((el) => {
+        el.addEventListener('change', () => {
+          readSemesterInputs();
+          saveState();
+          renderSemesterView();
+        });
+      });
+
+      // Add UH Column
+      document.getElementById('btn-sem-add-uh').addEventListener('click', () => {
+        const sem = appState.semester;
+        const nextNum = sem.uhColumns.length + 1;
+        sem.uhColumns.push({ id: 'uh_' + Date.now(), label: 'Materi ' + nextNum });
+        sem.students.forEach((st) => {
+          if (!Array.isArray(st.uh)) st.uh = [];
+          st.uh.push('');
+        });
+        saveState();
+        renderSemesterView();
+        showToast(`Kolom UH ${nextNum} ditambahkan`);
+      });
+
+      // Add Semester Student
+      document.getElementById('btn-sem-add-student').addEventListener('click', () => {
+        const sem = appState.semester;
+        sem.students.push({
+          name: 'Siswa ' + (sem.students.length + 1),
+          uh: Array(sem.uhColumns.length).fill(''),
+          asts: '',
+          astsRem: '',
+          asas: ''
+        });
+        saveState();
+        renderSemesterView();
+      });
+
+      // Tarik Daftar Siswa dari Halaman 1 (preserves existing semester grades by matching name)
+      document.getElementById('btn-sem-sync-students').addEventListener('click', () => {
+        const sem = appState.semester;
+        const existingMap = new Map();
+        sem.students.forEach((st) => {
+          existingMap.set(st.name.trim().toLowerCase(), st);
+        });
+
+        sem.students = appState.students.map((p1St) => {
+          const found = existingMap.get(p1St.name.trim().toLowerCase());
+          if (found) {
+            found.name = p1St.name;
+            return found;
+          }
+          return {
+            name: p1St.name,
+            uh: Array(sem.uhColumns.length).fill(''),
+            asts: '',
+            astsRem: '',
+            asas: ''
+          };
+        });
+
+        saveState();
+        renderSemesterView();
+        showToast(`Berhasil menyinkronkan ${sem.students.length} siswa dari Halaman 1`);
+      });
+
+      // Tarik Nilai dari Halaman 1 ke ASAS / ASTS / UH tertentu
+      document.getElementById('btn-sem-import-p1-scores').addEventListener('click', () => {
+        const sem = appState.semester;
+        const { computed } = computeAll();
+        const target = semImportP1Target.value;
+        const scoreByName = new Map();
+        computed.forEach((c) => {
+          scoreByName.set(c.student.name.trim().toLowerCase(), Number(c.akhir.toFixed(2)));
+        });
+
+        let matched = 0;
+        sem.students.forEach((st, idx) => {
+          let val = scoreByName.get(st.name.trim().toLowerCase());
+          if (val === undefined && computed[idx]) {
+            val = Number(computed[idx].akhir.toFixed(2));
+          }
+          if (val !== undefined) {
+            if (target === 'asas') st.asas = val;
+            else if (target === 'asts') st.asts = val;
+            else if (target.startsWith('uh_')) {
+              const uIdx = parseInt(target.replace('uh_', ''), 10);
+              if (!isNaN(uIdx) && uIdx < sem.uhColumns.length) st.uh[uIdx] = val;
+            }
+            matched++;
+          }
+        });
+
+        saveState();
+        renderSemesterView();
+        const label = semImportP1Target.options[semImportP1Target.selectedIndex].text;
+        showToast(`${matched} nilai akhir Halaman 1 berhasil ditarik (${label})`);
+      });
+
+      // ================= VIEW SWITCHING =================
+      function switchView(view) {
+        activeView = view;
+        appState.lastView = view;
+        saveState(false);
+        const isKorektor = view === 'korektor';
+        const isAnalisis = view === 'analisis';
+        const isSemester = view === 'semester';
+
+        viewKorektor.classList.toggle('hidden', !isKorektor);
+        viewAnalisis.classList.toggle('hidden', !isAnalisis);
+        viewSemester.classList.toggle('hidden', !isSemester);
+
+        btnToggleSettings.classList.toggle('hidden', !isKorektor);
+        btnBackKorektor.classList.toggle('hidden', !isAnalisis);
+        btnToggleSemSettings.classList.toggle('hidden', !isSemester);
+
+        btnCopyLabel.textContent = isSemester
+          ? 'Salin Rekap Nilai Semester ke Clipboard'
+          : 'Salin Tabel ke Clipboard';
+
+        const activeCls = 'inline-flex items-center gap-2 px-3.5 py-2.5 border-b-2 border-primary text-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change';
+        const idleCls = 'inline-flex items-center gap-2 px-3.5 py-2.5 border-b-2 border-transparent text-on-surface-muted hover:text-on-surface hover:border-outline font-label text-label-lg whitespace-nowrap transition-colors duration-state-change';
+
+        navKorektor.className = isKorektor ? activeCls : idleCls;
+        navAnalisis.className = isAnalisis ? activeCls : idleCls;
+        navSemester.className = isSemester ? activeCls : idleCls;
+
+        navKorektor.setAttribute('aria-current', isKorektor ? 'page' : 'false');
+        navAnalisis.setAttribute('aria-current', isAnalisis ? 'page' : 'false');
+        navSemester.setAttribute('aria-current', isSemester ? 'page' : 'false');
+
+        if (isAnalisis) renderAnalisis();
+        if (isSemester) renderSemesterView();
+      }
+
+      navKorektor.addEventListener('click', () => switchView('korektor'));
+      navAnalisis.addEventListener('click', () => switchView('analisis'));
+      navSemester.addEventListener('click', () => switchView('semester'));
+      btnBackKorektor.addEventListener('click', () => switchView('korektor'));
+
+      document.getElementById('analysis-filter-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        activeAnalysisFilter = btn.getAttribute('data-filter');
+        renderAnalisis();
+      });
+
+      // ================= SETTINGS COLLAPSE & INPUTS =================
+      function toggleSettingsPanel() {
+        const isHidden = panelPengaturan.classList.toggle('hidden');
+        btnToggleSettings.setAttribute('aria-expanded', String(!isHidden));
+      }
+      btnToggleSettings.addEventListener('click', toggleSettingsPanel);
+      btnCollapseSettings.addEventListener('click', toggleSettingsPanel);
+
+      [
+        inputJmlPg, inputJmlIsian, inputJmlUraian, inputSkalaMax,
+        inputSkorPg, inputSkorIsian, inputSkorUraian,
+        toggleKatrol, selectMetodeKatrol, inputKktp,
+        inputTargetMin, inputTargetMax, inputPoinTetap
+      ].forEach((el) => {
+        el.addEventListener('change', () => {
+          readSettingsFromInputs();
+          saveState();
+          renderGradingTable();
+          if (activeView === 'analisis') renderAnalisis();
+        });
+      });
+
+      // ================= ADD STUDENT & MODAL TEMPEL DAFTAR =================
+      document.getElementById('btn-add-student').addEventListener('click', () => {
+        const s = appState.settings;
+        appState.students.push({
+          name: 'Siswa ' + (appState.students.length + 1),
+          pg: Array(s.jmlPg).fill(1),
+          isian: Array(s.jmlIsian).fill(1),
+          uraian: Array(s.jmlUraian).fill(0)
+        });
+        saveState();
+        renderGradingTable();
+      });
+
+      const modalOverlay = document.getElementById('modal-paste-overlay');
+      const textareaBulk = document.getElementById('textarea-bulk-names');
+      const previewCountBadge = document.getElementById('preview-count-badge');
+
+      function parseBulkNames(text) {
+        return text
+          .split(/\r?\n/)
+          .map((l) => {
+            const cols = l.split('\t').map((c) => c.trim()).filter(Boolean);
+            if (cols.length >= 2 && /^\d+\.?$/.test(cols[0])) return cols[1];
+            return (cols[0] || '').replace(/^\d+[\.\)]\s*/, '').trim();
+          })
+          .filter(Boolean);
+      }
+
+      function updatePasteCount() {
+        const count = parseBulkNames(textareaBulk.value).length;
+        previewCountBadge.textContent = count + ' siswa terdeteksi';
+      }
+
+      function openModal() {
+        textareaBulk.value = appState.students.map((st) => st.name).join('\n');
+        updatePasteCount();
+        modalOverlay.classList.remove('hidden');
+        modalOverlay.classList.add('flex');
+        setTimeout(() => textareaBulk.focus(), 40);
+      }
+
+      function closeModal() {
+        modalOverlay.classList.add('hidden');
+        modalOverlay.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-paste-modal').addEventListener('click', openModal);
+      document.getElementById('btn-close-modal-x').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+      textareaBulk.addEventListener('input', updatePasteCount);
+
+      document.getElementById('btn-apply-names').addEventListener('click', () => {
+        const names = parseBulkNames(textareaBulk.value);
+        if (names.length > 0) {
+          const s = appState.settings;
+          const mode = document.querySelector('input[name="paste-mode"]:checked').value;
+          const newRows = names.map((name) => ({
+            name,
+            pg: Array(s.jmlPg).fill(1),
+            isian: Array(s.jmlIsian).fill(1),
+            uraian: Array(s.jmlUraian).fill(0)
+          }));
+          if (mode === 'replace') {
+            appState.students = newRows;
+          } else {
+            appState.students = appState.students.concat(newRows);
+          }
+          saveState();
+          renderGradingTable();
+        }
+        closeModal();
+      });
+
+      // ================= COPY TO CLIPBOARD & TOAST =================
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3200);
+      }
+
+      document.getElementById('btn-dismiss-toast').addEventListener('click', () => {
+        toast.classList.add('hidden');
+      });
+
+      btnCopyTable.addEventListener('click', () => {
+        let tsv = '';
+        if (activeView === 'analisis') {
+          const items = buildAnalysisItems();
+          const header = 'Butir Soal\tKategori\tBenar/Rata-rata\tSalah\tKosong\tKetuntasan';
+          const rows = items.map((it) => [it.label, it.kategoriLabel, it.benarText, it.salahText, it.kosongText, it.pct + '%'].join('\t'));
+          tsv = [header, ...rows].join('\n');
+        } else if (activeView === 'semester') {
+          const { sem, rows } = computeSemesterAll();
+          const headers = ['No', 'Nama Siswa'];
+          sem.uhColumns.forEach((col, i) => {
+            headers.push(col.label ? `UH ${i + 1} (${col.label})` : `UH ${i + 1}`);
+          });
+          headers.push('Rata-rata UH', 'ASTS');
+          if (sem.useAstsRemedial) headers.push('ASTS Perbaikan');
+          headers.push('ASAS', 'Nilai Murni', 'Nilai Akhir Katrol');
+
+          const bodyRows = rows.map((r, idx) => {
+            const st = r.student;
+            const cells = [String(idx + 1), st.name];
+            sem.uhColumns.forEach((_, i) => {
+              cells.push(st.uh[i] === '' || st.uh[i] === undefined ? '' : fmtNum(Number(st.uh[i])));
+            });
+            cells.push(r.avgUh.toFixed(2));
+            cells.push(st.asts === '' || st.asts === undefined ? '' : fmtNum(Number(st.asts)));
+            if (sem.useAstsRemedial) {
+              cells.push(st.astsRem === '' || st.astsRem === undefined ? '' : fmtNum(Number(st.astsRem)));
+            }
+            cells.push(st.asas === '' || st.asas === undefined ? '' : fmtNum(Number(st.asas)));
+            cells.push(r.raporMurni.toFixed(2));
+            cells.push(r.raporAkhir.toFixed(2));
+            return cells.join('\t');
+          });
+          tsv = [headers.join('\t'), ...bodyRows].join('\n');
+        } else {
+          const { computed } = computeAll();
+          const header = 'Nama\tSkor PG\tSkor Isian Singkat\tSkor Uraian\tNilai Murni\tNilai Katrol';
+          const rows = computed.map((r) => [
+            r.student.name,
+            fmtNum(r.skorPg),
+            fmtNum(r.skorIsian),
+            fmtNum(r.skorUraian),
+            r.murni.toFixed(2),
+            r.akhir.toFixed(2)
+          ].join('\t'));
+          tsv = [header, ...rows].join('\n');
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tsv).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = tsv;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(
+          activeView === 'semester'
+            ? 'Rekap nilai semester berhasil disalin ke clipboard'
+            : 'Tabel berhasil disalin ke clipboard'
+        );
+      });
+
+      // ================= BACKUP & RESTORE JSON =================
+      document.getElementById('btn-backup-json').addEventListener('click', () => {
+        saveState(false);
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Cadangan_Korektor_Nilai_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File cadangan (.json) berhasil diunduh');
+      });
+
+      const inputRestoreJson = document.getElementById('input-restore-json');
+      document.getElementById('btn-restore-json').addEventListener('click', () => {
+        inputRestoreJson.value = '';
+        inputRestoreJson.click();
+      });
+
+      inputRestoreJson.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !Array.isArray(parsed.students) || !parsed.settings) {
+              showToast('Format file cadangan tidak valid');
+              return;
+            }
+            if (!parsed.semester) parsed.semester = createDefaultSemester();
+            appState = parsed;
+            saveState(false);
+            hydrateInputs();
+            hydrateSemesterInputs();
+            renderGradingTable();
+            if (activeView === 'analisis') renderAnalisis();
+            if (activeView === 'semester') renderSemesterView();
+            showToast('Data berhasil dipulihkan dari file cadangan');
+          } catch (err) {
+            showToast('Gagal membaca file cadangan (.json)');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // ================= INIT =================
+      hydrateInputs();
+      hydrateSemesterInputs();
+      renderGradingTable();
+      if (activeView === 'analisis' || activeView === 'semester') {
+        switchView(activeView);
+      }
+    })();
+  </script>
+</body>
+</html>
