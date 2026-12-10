@@ -710,6 +710,10 @@
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">upload</span>
           <span>Pulihkan</span>
         </button>
+        <button id="btn-hard-reset" type="button" title="Hapus semua data tersimpan dan kembalikan aplikasi ke kondisi awal" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-surface-muted hover:bg-salah-container text-salah border border-outline-variant hover:border-salah/40 font-label text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete_forever</span>
+          <span>Hard Reset</span>
+        </button>
         <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
       </div>
 
@@ -778,6 +782,43 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
 
         <button id="btn-apply-names" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shadow-sm">
           <span class="font-label text-label-lg">Terapkan Daftar</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI HARD RESET ==================== -->
+  <div id="modal-reset-overlay" class="hidden fixed inset-0 z-50 bg-on-surface/40 items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-reset-title" class="w-full max-w-md rounded bg-surface text-on-surface border border-outline-variant shadow-lg overflow-hidden">
+      <header class="px-5 py-4 border-b border-outline-variant flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded bg-salah-container text-salah inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span>
+          </span>
+          <h2 id="modal-reset-title" class="font-headline text-headline-md text-on-surface">
+            Konfirmasi Hard Reset
+          </h2>
+        </div>
+        <button id="btn-close-reset-x" type="button" aria-label="Tutup dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-muted transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="p-5 space-y-2">
+        <p class="font-body text-body-md text-on-surface">
+          Semua data <strong>Halaman 1 (Korektor Lembar Jawab)</strong> dan <strong>Halaman 2 (Pengolah Nilai Semester)</strong> yang tersimpan di browser akan dihapus dan dikembalikan ke pengaturan awal.
+        </p>
+        <p class="font-label text-label-md text-on-surface-muted">
+          Disarankan klik <strong>Cadangkan (.json)</strong> terlebih dahulu jika data masih diperlukan.
+        </p>
+      </div>
+
+      <footer class="px-5 py-3.5 bg-surface-muted border-t border-outline-variant flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-background font-label text-label-lg transition-colors">
+          Batal
+        </button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded bg-salah text-on-salah hover:opacity-90 font-label text-label-lg shadow-sm transition-opacity">
+          Ya, Reset Semua Data
         </button>
       </footer>
     </div>
@@ -872,7 +913,16 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
       let activeAnalysisFilter = 'all';
       let toastTimeout = null;
       let hasSessionEdits = false;
+      const autosaveStatus = document.getElementById('autosave-status');
       const autosaveText = document.getElementById('autosave-text');
+
+      function markStorageBlocked() {
+        if (!autosaveStatus || !autosaveText) return;
+        autosaveStatus.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-accent-container text-on-accent-container border border-accent font-label text-label-sm';
+        const ic = autosaveStatus.querySelector('.material-symbols-outlined');
+        if (ic) ic.textContent = 'warning';
+        autosaveText.textContent = 'Penyimpanan diblokir (Mode Embed) — gunakan Cadangkan (.json)';
+      }
 
       function saveState(markEdited) {
         if (markEdited !== false) hasSessionEdits = true;
@@ -885,7 +935,9 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
             const ss = String(now.getSeconds()).padStart(2, '0');
             autosaveText.textContent = `Tersimpan otomatis • ${hh}:${mm}:${ss}`;
           }
-        } catch (e) {}
+        } catch (e) {
+          markStorageBlocked();
+        }
       }
 
       // Proteksi mencegah tab/halaman tertutup atau ter-refresh tanpa sengaja
@@ -2255,7 +2307,47 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
         reader.readAsText(file);
       });
 
+      // ================= HARD RESET =================
+      const modalResetOverlay = document.getElementById('modal-reset-overlay');
+
+      function openResetModal() {
+        modalResetOverlay.classList.remove('hidden');
+        modalResetOverlay.classList.add('flex');
+      }
+
+      function closeResetModal() {
+        modalResetOverlay.classList.add('hidden');
+        modalResetOverlay.classList.remove('flex');
+      }
+
+      document.getElementById('btn-hard-reset').addEventListener('click', openResetModal);
+      document.getElementById('btn-close-reset-x').addEventListener('click', closeResetModal);
+      document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+      modalResetOverlay.addEventListener('click', (e) => { if (e.target === modalResetOverlay) closeResetModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeResetModal(); });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        hasSessionEdits = false;
+        appState = loadState();
+        hydrateInputs();
+        hydrateSemesterInputs();
+        renderGradingTable();
+        if (activeView === 'analisis') renderAnalisis();
+        if (activeView === 'semester') renderSemesterView();
+        closeResetModal();
+        showToast('Seluruh data berhasil direset ke kondisi awal');
+      });
+
       // ================= INIT =================
+      try {
+        localStorage.setItem('__test_storage__', '1');
+        localStorage.removeItem('__test_storage__');
+      } catch (e) {
+        markStorageBlocked();
+      }
       hydrateInputs();
       hydrateSemesterInputs();
       renderGradingTable();
