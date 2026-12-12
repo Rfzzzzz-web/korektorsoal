@@ -249,6 +249,11 @@
             <span class="font-label text-label-lg">Pengaturan Bobot &amp; Katrol</span>
           </button>
 
+          <a id="btn-open-new-tab" href="#" target="_blank" rel="noopener noreferrer" title="Buka langsung di tab penuh agar fitur Salin & Simpan Otomatis aktif penuh" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-accent-container text-on-accent-container border border-accent hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+            <span class="font-label text-label-lg">Buka Layar Penuh</span>
+          </a>
+
           <button id="btn-copy-table" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm whitespace-nowrap">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
             <span id="btn-copy-label" class="font-label text-label-lg">Salin Tabel ke Clipboard</span>
@@ -939,6 +944,31 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
         <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded bg-salah text-on-salah hover:opacity-90 font-label text-label-lg shadow-sm transition-opacity">
           Ya, Reset Semua Data
         </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SALIN MANUAL (FALLBACK IFRAME/CLIPBOARD TERBLOKIR) ==================== -->
+  <div id="modal-copy-overlay" class="hidden fixed inset-0 z-50 bg-on-surface/40 items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-copy-title" class="w-full max-w-xl rounded bg-surface text-on-surface border border-outline-variant shadow-lg overflow-hidden">
+      <header class="px-5 py-4 border-b border-outline-variant flex items-start justify-between gap-3">
+        <div>
+          <h2 id="modal-copy-title" class="font-headline text-headline-md text-on-surface">Salin Data ke Excel / Google Sheets</h2>
+          <p class="font-body text-body-sm text-on-surface-muted mt-0.5">Browser membatasi salin otomatis. Tekan <strong>Ctrl+C</strong> pada kotak di bawah, lalu <strong>Ctrl+V</strong> di Excel/Sheets.</p>
+        </div>
+        <button id="btn-close-copy-x" type="button" aria-label="Tutup dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-muted transition-colors">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="p-5">
+        <textarea id="textarea-manual-copy" rows="8" readonly class="w-full rounded border-outline bg-background text-on-surface font-mono text-body-sm p-3 focus:border-primary focus:ring-primary"></textarea>
+      </div>
+      <footer class="px-5 py-3.5 bg-surface-muted border-t border-outline-variant flex items-center justify-between gap-2">
+        <button id="btn-download-csv-from-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface text-on-surface border border-outline hover:bg-background font-label text-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">download</span>
+          <span>Unduh CSV (Excel)</span>
+        </button>
+        <button id="btn-close-copy" type="button" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-secondary font-label text-label-lg transition-colors">Tutup</button>
       </footer>
     </div>
   </div>
@@ -2540,6 +2570,67 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
         toast.classList.add('hidden');
       });
 
+      const modalCopyOverlay = document.getElementById('modal-copy-overlay');
+      const textareaManualCopy = document.getElementById('textarea-manual-copy');
+
+      function openManualCopyModal(text) {
+        textareaManualCopy.value = text;
+        modalCopyOverlay.classList.remove('hidden');
+        modalCopyOverlay.classList.add('flex');
+        setTimeout(() => {
+          textareaManualCopy.focus();
+          textareaManualCopy.select();
+          textareaManualCopy.setSelectionRange(0, text.length);
+        }, 30);
+      }
+
+      function closeManualCopyModal() {
+        modalCopyOverlay.classList.add('hidden');
+        modalCopyOverlay.classList.remove('flex');
+      }
+
+      document.getElementById('btn-close-copy-x').addEventListener('click', closeManualCopyModal);
+      document.getElementById('btn-close-copy').addEventListener('click', closeManualCopyModal);
+      document.getElementById('btn-download-csv-from-modal').addEventListener('click', () => {
+        const tsvText = textareaManualCopy.value || '';
+        const csvLines = tsvText.split('\n').map((line) =>
+          line.split('\t').map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
+        );
+        const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = activeView === 'semester' ? 'Rekap_Nilai_Semester.csv' : activeView === 'analisis' ? 'Analisis_Butir_Soal.csv' : 'Hasil_Koreksi_Soal.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV berhasil diunduh');
+      });
+      modalCopyOverlay.addEventListener('click', (e) => { if (e.target === modalCopyOverlay) closeManualCopyModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeManualCopyModal(); });
+
+      function fallbackExecCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
       btnCopyTable.addEventListener('click', () => {
         let tsv = '';
         if (activeView === 'analisis') {
@@ -2588,23 +2679,27 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
           tsv = [header, ...rows].join('\n');
         }
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(tsv).catch(() => {});
+        const successMsg = activeView === 'semester'
+          ? 'Rekap nilai semester berhasil disalin ke clipboard'
+          : 'Tabel berhasil disalin ke clipboard';
+
+        if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+          navigator.clipboard.writeText(tsv)
+            .then(() => showToast(successMsg))
+            .catch(() => {
+              if (fallbackExecCopy(tsv)) {
+                showToast(successMsg);
+              } else {
+                openManualCopyModal(tsv);
+              }
+            });
         } else {
-          const ta = document.createElement('textarea');
-          ta.value = tsv;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
+          if (fallbackExecCopy(tsv)) {
+            showToast(successMsg);
+          } else {
+            openManualCopyModal(tsv);
+          }
         }
-        showToast(
-          activeView === 'semester'
-            ? 'Rekap nilai semester berhasil disalin ke clipboard'
-            : 'Tabel berhasil disalin ke clipboard'
-        );
       });
 
       // ================= BACKUP & RESTORE JSON =================
@@ -2692,6 +2787,15 @@ Nadia Putri Lestari" class="w-full rounded border-outline bg-surface text-on-sur
       });
 
       // ================= INIT =================
+      try {
+        if (window.self !== window.top) {
+          const openTabBtn = document.getElementById('btn-open-new-tab');
+          if (openTabBtn) {
+            openTabBtn.href = window.location.href;
+            openTabBtn.classList.remove('hidden');
+          }
+        }
+      } catch (e) {}
       try {
         localStorage.setItem('__test_storage__', '1');
         localStorage.removeItem('__test_storage__');
